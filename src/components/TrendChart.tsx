@@ -303,7 +303,7 @@ export function TrendChart({
           ref={containerRef}
           role="img"
           aria-label={`Perkembangan ${tab === 'prevalence' ? 'angka stunting' : 'jumlah kasus'} ${year}`}
-          className={compact ? 'h-[210px] w-full min-w-0 2xl:h-[300px]' : 'h-[340px] w-full min-w-0'}
+          className={compact ? 'h-[210px] w-full min-w-0 xl:h-[250px] 2xl:h-[300px]' : 'h-[340px] w-full min-w-0'}
         />
       ) : (
         <EmptyState

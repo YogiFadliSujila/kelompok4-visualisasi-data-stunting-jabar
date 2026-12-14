@@ -7,12 +7,7 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
-import type {
-  Dashboard,
-  DeterminantKey,
-  Lens,
-  ProvinceYear,
-} from "../lib/types";
+import type { Dashboard, Lens, ProvinceYear } from "../lib/types";
 import {
   lensPrevalence,
   provinceLensBurden,
@@ -175,8 +170,6 @@ export function CompactKpis({
   year: number;
   lens: Lens;
   threshold: number;
-  determinant: DeterminantKey;
-  lag: number;
 }) {
   const prevalence = provinceLensPrevalence(province, lens);
   const burden = provinceLensBurden(province, lens);

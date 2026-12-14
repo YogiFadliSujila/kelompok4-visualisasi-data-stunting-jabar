@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { Dashboard, DeterminantKey, Lens, Region, StuntingRecord } from '../lib/types'
 import {
+  DETERMINANT_GROUPS,
   METRICS,
   lensPrevalence,
   linearRegression,
@@ -9,7 +10,7 @@ import {
   topResiduals,
 } from '../lib/metrics'
 import { fmtCompact, fmtPct, fmtPctPoint, fmtRate } from '../lib/format'
-import { flagShortLabel } from '../lib/flags'
+import { cn } from '../lib/cn'
 import { useECharts } from '../lib/useECharts'
 import { ChartCard, EmptyState, LegendDots, SegmentedControl } from './ui'
 
@@ -20,9 +21,7 @@ interface ScatterPoint {
   y: number
   burden: number | null
   record: StuntingRecord
-  determinantRecord: StuntingRecord
   label: string
-  flagged: boolean
   active: boolean
 }
 
@@ -48,29 +47,70 @@ function axisXName(determinant: DeterminantKey): string {
   return definition.shortLabel
 }
 
+function DeterminantPicker({
+  value,
+  onChange,
+}: {
+  value: DeterminantKey
+  onChange: (key: DeterminantKey) => void
+}) {
+  return (
+    <div
+      className="hide-scrollbar flex gap-x-2 gap-y-1 overflow-x-auto pb-1 xl:flex-wrap xl:overflow-visible"
+      role="group"
+      aria-label="Pilih faktor risiko"
+    >
+      {DETERMINANT_GROUPS.map((group) => (
+        <div
+          key={group.label}
+          className="flex shrink-0 items-center gap-1 xl:shrink xl:flex-wrap"
+        >
+          <span className="mr-0.5 whitespace-nowrap text-[7.5px] font-bold uppercase tracking-[0.1em] text-muted">
+            {group.label}
+          </span>
+          {group.keys.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={value === key}
+              onClick={() => onChange(key)}
+              className={cn(
+                'whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[9px] font-semibold transition-colors',
+                value === key
+                  ? 'border-teal bg-teal text-white'
+                  : 'border-line-soft bg-white text-ink-soft hover:border-teal/40 hover:text-teal',
+              )}
+            >
+              {METRICS[key].shortLabel}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function DeterminantScatter({
   dashboard,
   year,
   lens,
   determinant,
-  lag,
+  onDeterminantChange,
   regions,
   visibleCodes,
   onSelectRegion,
   activeCode,
-  showFlags,
   compact = false,
 }: {
   dashboard: Dashboard
   year: number
   lens: Lens
   determinant: DeterminantKey
-  lag: number
+  onDeterminantChange: (key: DeterminantKey) => void
   regions: Region[]
   visibleCodes: Set<string>
   onSelectRegion: (code: string) => void
   activeCode: string | null
-  showFlags: boolean
   compact?: boolean
 }) {
   const [mode, setMode] = useState<'pooled' | 'year'>('pooled')
@@ -92,13 +132,11 @@ export function DeterminantScatter({
       if (!region) continue
       for (const outcomeYear of outcomeYears) {
         const outcome = recordMap.get(`${code}|${outcomeYear}`)
-        const determinantRecord = recordMap.get(`${code}|${outcomeYear - lag}`)
-        if (!outcome || !determinantRecord) continue
-        const x = determinantRecord[determinant]
+        if (!outcome) continue
+        const x = outcome[determinant]
         const y = lensPrevalence(outcome, lens)
         if (x === null || y === null) continue
         const burden = lens === 'survey' ? outcome.estimatedBurden : outcome.recordedCount
-        const flagged = determinantRecord.flags.length > 0 || outcome.flags.length > 0
         result.push({
           code,
           outcomeYear,
@@ -106,15 +144,13 @@ export function DeterminantScatter({
           y,
           burden,
           record: outcome,
-          determinantRecord,
           label: region.shortName,
-          flagged,
           active: activeCode === code,
         })
       }
     }
     return result
-  }, [visibleCodes, outcomeYears, recordMap, determinant, lag, lens, activeCode, regionMap])
+  }, [visibleCodes, outcomeYears, recordMap, determinant, lens, activeCode, regionMap])
 
   const stats = useMemo(() => {
     const correlation = spearman(
@@ -176,16 +212,12 @@ export function DeterminantScatter({
           const data = (params as { data?: { point?: ScatterPoint } }).data
           const point = data?.point
           if (!point) return ''
-          const flags = showFlags
-            ? Array.from(new Set([...point.determinantRecord.flags, ...point.record.flags])).slice(0, 3)
-            : []
           return `<div style="min-width:230px;padding:9px 11px;font-family:Inter Variable,Inter,sans-serif">
             <div style="display:flex;justify-content:space-between;gap:12px"><div style="font-weight:700;font-size:12px">${point.label}</div><div style="font-size:9px;color:#6d7268">${point.outcomeYear}</div></div>
             <div style="margin-top:5px;font-size:11px;color:#40504d">${formatX(point.x, determinant)} <span style="font-size:9px;color:#6d7268">${METRICS[determinant].shortLabel.toLowerCase()}</span></div>
             <div style="font-size:17px;font-weight:700">${formatY(point.y)} <span style="font-size:9px;font-weight:400;color:#6d7268">angka stunting ${point.outcomeYear}</span></div>
             <div style="font-size:9.5px;color:#6d7268">Jumlah kasus ${fmtCompact(point.burden)} balita</div>
-            ${flags.length ? `<div style="margin-top:5px;font-size:9px;color:#b4731f">⚠ ${flags.map(flagShortLabel).join(' · ')}</div>` : ''}
-            <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>
+            <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil daerah</div>
           </div>`
         },
       },
@@ -230,10 +262,10 @@ export function DeterminantScatter({
             point,
             symbolSize: 6 + Math.min(10, Math.sqrt(point.burden ?? 1000) / 38),
             itemStyle: {
-              color: point.flagged ? '#d9a441' : '#0f6b66',
+              color: '#0f6b66',
               opacity: 0.62,
-              borderColor: point.active ? '#182c2b' : point.flagged ? '#b4731f' : '#0f6b66',
-              borderWidth: point.active ? 2 : point.flagged ? 1.3 : 0.5,
+              borderColor: point.active ? '#182c2b' : '#0f6b66',
+              borderWidth: point.active ? 2 : 0.5,
             },
             label: {
               show: highlighted.has(`${point.code}|${point.outcomeYear}`),
@@ -257,7 +289,7 @@ export function DeterminantScatter({
         },
       ],
     }
-  }, [points, xMax, yMax, determinant, lens, highlighted, showFlags, stats.regression, compact])
+  }, [points, xMax, yMax, determinant, lens, highlighted, stats.regression, compact])
 
   const { containerRef } = useECharts(option, (event) => {
     const data = event.data as { point?: ScatterPoint } | undefined
@@ -290,7 +322,7 @@ export function DeterminantScatter({
       compact={compact}
       insight={scatterInsight}
       title="Faktor yang terkait stunting"
-      subtitle={compact ? undefined : `${METRICS[determinant].shortLabel} vs angka stunting ${lens === 'survey' ? 'survei' : 'program'} · jeda ${lag} tahun`}
+      subtitle={compact ? undefined : `${METRICS[determinant].shortLabel} vs angka stunting ${lens === 'survey' ? 'survei' : 'program'} pada tahun yang sama`}
       actions={
         <SegmentedControl
           value={mode}
@@ -307,13 +339,16 @@ export function DeterminantScatter({
         compact ? undefined : (
           <span>
             Angka korelasi (ρ) menunjukkan arah hubungan, bukan sebab-akibat. Titik = daerah-tahun; ukuran titik ={' '}
-            {lens === 'survey' ? 'perkiraan jumlah kasus' : 'jumlah kasus tercatat'}. Warna amber = ada catatan data.
-            Jeda 0 berarti tahun yang sama; jeda 2 berarti faktor diukur dua tahun sebelumnya.
+            {lens === 'survey' ? 'perkiraan jumlah kasus' : 'jumlah kasus tercatat'}. Faktor dan angka stunting diambil
+            dari tahun yang sama.
           </span>
         )
       }
       bodyClassName={compact ? 'flex flex-col' : 'grid gap-5 lg:grid-cols-[1fr_16rem]'}
     >
+      <div className={compact ? 'min-w-0' : 'min-w-0 lg:col-span-2'}>
+        <DeterminantPicker value={determinant} onChange={onDeterminantChange} />
+      </div>
       {points.length >= 5 ? (
         <>
           <div className="min-w-0">
@@ -321,14 +356,13 @@ export function DeterminantScatter({
               ref={containerRef}
               role="img"
               aria-label={`Hubungan ${METRICS[determinant].shortLabel} dengan angka stunting ${year}`}
-              className={compact ? 'h-[210px] w-full min-w-0 2xl:h-[300px]' : 'h-[380px] w-full min-w-0'}
+              className={compact ? 'h-[210px] w-full min-w-0 xl:h-[230px] 2xl:h-[300px]' : 'h-[380px] w-full min-w-0'}
             />
             {compact ? null : (
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <LegendDots
                   items={[
                     { label: 'daerah-tahun', color: '#0f6b66' },
-                    { label: 'ada catatan data', color: '#d9a441' },
                     { label: 'arah umum', color: '#182c2b' },
                   ]}
                 />
@@ -392,7 +426,7 @@ export function DeterminantScatter({
                   ))}
                 </ul>
                 <p className="mt-1 text-[9px] leading-relaxed text-muted">
-                  Prevalensi lebih tinggi dari yang diprediksi garis. Periksa determinan lain dan kualitas data.
+                  Angka stunting lebih tinggi dari yang diprediksi garis. Periksa faktor lain dan kualitas data.
                 </p>
               </div>
             ) : null}
@@ -403,7 +437,7 @@ export function DeterminantScatter({
         <div className="lg:col-span-2">
           <EmptyState
             title="Data belum cukup untuk dibandingkan"
-            body={`Hanya ada ${points.length} pasangan data ${METRICS[determinant].shortLabel.toLowerCase()} dan angka stunting. Coba jeda lain, tahun lain, atau faktor lain yang datanya lebih lengkap.`}
+            body={`Hanya ada ${points.length} pasangan data ${METRICS[determinant].shortLabel.toLowerCase()} dan angka stunting. Coba tahun lain atau faktor lain yang datanya lebih lengkap.`}
           />
         </div>
       )}

@@ -153,11 +153,11 @@ export function Methodology({ dashboard }: { dashboard: Dashboard }) {
             </p>
           </Detail>
 
-          <Detail title="3. Waktu, lag, dan korelasi" icon={<Scale className="h-3.5 w-3.5" />}>
+          <Detail title="3. Waktu dan korelasi" icon={<Scale className="h-3.5 w-3.5" />}>
             <p>
               Jendela analisis gabungan adalah 2019, 2021, 2022, dan 2023. Prevalensi survei tidak tersedia pada 2020;
               2024 tersedia tetapi sebagian determinan/denominator belum lengkap. Tahun pada filter adalah tahun hasil;
-              lag 1/2 mengambil determinan dari tahun sebelumnya.
+              faktor risiko dan angka stunting dibaca pada tahun yang sama.
             </p>
             <p className="mt-1.5">
               Korelasi memakai Spearman pada titik wilayah-tahun. Ini bukan hubungan sebab-akibat dan tidak boleh
@@ -166,25 +166,12 @@ export function Methodology({ dashboard }: { dashboard: Dashboard }) {
             </p>
           </Detail>
 
-          <Detail title="4. Pembersihan dan penanda data" icon={<AlertTriangle className="h-3.5 w-3.5" />}>
+          <Detail title="4. Pembersihan data" icon={<AlertTriangle className="h-3.5 w-3.5" />}>
             <p>
               Nilai nol pada BBLR, sanitasi, dan nakes gizi diperlakukan sebagai tidak tersedia; nilai persentase di atas
-              100% ditandai dan dikeluarkan dari rasio turunan. K1/K4/K6 di atas 100% tetap ditampilkan sebagai cakupan,
-              tetapi K4&gt;K1 tidak dihitung sebagai drop-out. Angka desimal koma dinormalisasi saat ingest.
+              100% dikeluarkan dari rasio turunan. K1/K4/K6 di atas 100% tetap ditampilkan sebagai cakupan, tetapi
+              K4&gt;K1 tidak dihitung sebagai drop-out. Angka desimal koma dinormalisasi saat ingest.
             </p>
-            <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-              {quality.flags.map((flag) => (
-                <div key={flag.code} className="rounded-md border border-line-soft bg-white/45 px-2 py-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-[9.5px] font-semibold text-ink">{flag.label}</span>
-                    <span className="tnum shrink-0 rounded bg-amber-soft/70 px-1 text-[8.5px] font-bold text-amber">
-                      {flag.count}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[8.5px] text-muted">{flag.examples.slice(0, 3).join(' · ')}</p>
-                </div>
-              ))}
-            </div>
           </Detail>
 
           <Detail title="5. Keterbatasan" icon={<AlertTriangle className="h-3.5 w-3.5" />}>

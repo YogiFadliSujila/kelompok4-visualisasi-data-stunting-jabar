@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, X } from 'lucide-react'
 import type { Dashboard, Lens } from '../lib/types'
 import {
   METRICS,
@@ -13,7 +13,6 @@ import {
   yearRecords,
 } from '../lib/metrics'
 import { quadrantFor, QUADRANTS, regionNarrative } from '../lib/insights'
-import { flagShortLabel } from '../lib/flags'
 import { fmtCompact, fmtPct, fmtRatio } from '../lib/format'
 import { cn } from '../lib/cn'
 import { Badge, Sparkline } from './ui'
@@ -160,7 +159,7 @@ export function RegionDrawer({
 
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between">
-              <p className="eyebrow">Determinan yang paling tertinggal</p>
+              <p className="eyebrow">Faktor yang paling lemah</p>
               <span className="text-[9px] text-muted">z arah-terkoreksi</span>
             </div>
             <div className="space-y-2">
@@ -243,30 +242,8 @@ export function RegionDrawer({
             </div>
             <p className="mt-1 text-[8.5px] leading-relaxed text-muted">
               Panah menunjukkan arah terhadap Jabar, bukan signifikansi statistik. Nilai wilayah bisa kosong karena data
-              tidak tersedia atau ditandai.
+              tidak tersedia.
             </p>
-          </div>
-
-          <div className="mt-5 rounded-lg border border-amber/25 bg-amber-soft/30 p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-bold text-amber">
-              <AlertTriangle className="h-3.5 w-3.5" /> Catatan data
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {record.flags.length ? (
-                record.flags.map((flag) => (
-                  <span key={flag} className="rounded bg-white/60 px-1.5 py-0.5 text-[9px] text-amber" title={dashboard.quality.flagLabels[flag] ?? flag}>
-                    {flagShortLabel(flag)}
-                  </span>
-                ))
-              ) : (
-                <span className="text-[9.5px] text-muted">Tidak ada penanda data untuk tahun ini.</span>
-              )}
-            </div>
-            {record.weightImputed ? (
-              <p className="mt-1.5 text-[9px] leading-relaxed text-muted">
-                Denominator balita ditimbang diimputasi dari tahun tetangga; nilai mentah tetap tersimpan.
-              </p>
-            ) : null}
           </div>
 
           <div className="mt-5">

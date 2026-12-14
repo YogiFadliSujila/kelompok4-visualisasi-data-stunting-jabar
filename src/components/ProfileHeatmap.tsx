@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Dashboard, Lens, StuntingRecord } from '../lib/types'
+import type { Dashboard, Lens } from '../lib/types'
 import {
   DETERMINANT_GROUPS,
   DETERMINANT_KEYS,
@@ -9,7 +9,6 @@ import {
   yearRecords,
 } from '../lib/metrics'
 import { fmtPct } from '../lib/format'
-import { flagShortLabel } from '../lib/flags'
 import { interpolateRamp } from '../lib/colors'
 import { cn } from '../lib/cn'
 import { Badge, ChartCard, EmptyState } from './ui'
@@ -27,13 +26,11 @@ function colorForZ(z: number | null): string {
   return interpolateRamp(Z_RAMP, (Math.max(-2.5, Math.min(2.5, z)) + 2.5) / 5)
 }
 
-function cellTitle(record: StuntingRecord, key: (typeof DETERMINANT_KEYS)[number], raw: number | null, z: number | null): string {
+function cellTitle(key: (typeof DETERMINANT_KEYS)[number], raw: number | null, z: number | null): string {
   const definition = METRICS[key]
-  const flags = record.flags.map(flagShortLabel)
   return [
     `${definition.label}: ${raw === null ? 'tidak tersedia' : raw.toFixed(1)}${definition.unit === '%' ? '%' : definition.unit === 'pp' ? ' pp' : ''}`,
     z === null ? 'z tidak tersedia' : `z arah-terkoreksi: ${z.toFixed(2)}`,
-    flags.length ? `Catatan: ${flags.join(', ')}` : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -46,7 +43,6 @@ export function ProfileHeatmap({
   visibleCodes,
   onSelectRegion,
   activeCode,
-  showFlags,
   compact = false,
   onExpand,
   fullscreen = false,
@@ -57,7 +53,6 @@ export function ProfileHeatmap({
   visibleCodes: Set<string>
   onSelectRegion: (code: string) => void
   activeCode: string | null
-  showFlags: boolean
   compact?: boolean
   onExpand?: () => void
   fullscreen?: boolean
@@ -168,7 +163,6 @@ export function ProfileHeatmap({
               {displayRows.map(({ record, cells: rowCells }) => {
                 const region = regionMap.get(record.code)
                 const prevalence = lensPrevalence(record, lens)
-                const flagged = showFlags && record.flags.length > 0
                 return (
                   <div
                     key={record.code}
@@ -186,12 +180,6 @@ export function ProfileHeatmap({
                   >
                     <div className="sticky left-0 z-10 flex items-center gap-1 bg-paper/95 py-1 pl-1 pr-1">
                       <span className={cn('min-w-0 truncate font-semibold text-ink 2xl:text-[11px]', compact && !fullscreen ? 'text-[8.5px]' : 'text-[10px]')}>{region?.shortName ?? record.code}</span>
-                      {flagged ? (
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
-                          title={record.flags.map(flagShortLabel).join(', ')}
-                        />
-                      ) : null}
                     </div>
                     <div className={cn('tnum px-1 text-center font-semibold text-ink-soft 2xl:text-[10.5px]', compact && !fullscreen ? 'text-[8px]' : 'text-[9.5px]')}>{fmtPct(prevalence, 1)}</div>
                     {rowCells.map((cell, index) => {
@@ -207,7 +195,7 @@ export function ProfileHeatmap({
                       return (
                         <div
                           key={cell.key}
-                          title={cellTitle(record, cell.key, cell.raw, cell.adjusted)}
+                          title={cellTitle(cell.key, cell.raw, cell.adjusted)}
                           className={cn(
                             'flex items-center justify-center rounded-[3px] font-semibold text-ink/80',
                             compact && !fullscreen ? 'h-4 text-[7px] 2xl:text-[8.5px]' : 'h-6 text-[9px] 2xl:text-[10px]',

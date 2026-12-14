@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Flag, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import type {
   AreaType,
   Dashboard,
@@ -9,9 +9,7 @@ import type {
   MapMode,
   ProvinceYear,
   StuntingRecord,
-  ThresholdMode,
 } from "../lib/types";
-import { DETERMINANT_GROUPS, METRICS, thresholdLabel } from "../lib/metrics";
 import { cn } from "../lib/cn";
 import { FilterSelect } from "./FilterSelect";
 import { RegionMultiSelect } from "./RegionMultiSelect";
@@ -38,14 +36,8 @@ export function CompactDashboard({
   onAreaTypeChange,
   selectedCodes,
   onSelectedCodesChange,
-  thresholdMode,
-  onThresholdModeChange,
   determinant,
   onDeterminantChange,
-  lag,
-  onLagChange,
-  showFlags,
-  onShowFlagsChange,
   mapMode,
   onMapModeChange,
   province,
@@ -69,14 +61,8 @@ export function CompactDashboard({
   onAreaTypeChange: (areaType: "all" | AreaType) => void;
   selectedCodes: Set<string>;
   onSelectedCodesChange: (codes: Set<string>) => void;
-  thresholdMode: ThresholdMode;
-  onThresholdModeChange: (mode: ThresholdMode) => void;
   determinant: DeterminantKey;
   onDeterminantChange: (key: DeterminantKey) => void;
-  lag: number;
-  onLagChange: (lag: number) => void;
-  showFlags: boolean;
-  onShowFlagsChange: (show: boolean) => void;
   mapMode: MapMode;
   onMapModeChange: (mode: MapMode) => void;
   province: ProvinceYear;
@@ -103,23 +89,8 @@ export function CompactDashboard({
   }, [expanded]);
   const regionName = (code: string) =>
     dashboard.regions.find((region) => region.code === code)?.shortName ?? code;
-  const thresholdDisplay =
-    thresholdMode === "who20"
-      ? "WHO ≥20%"
-      : thresholdMode === "who10"
-        ? "WHO ≥10%"
-        : thresholdMode === "national14"
-          ? "Target 14%"
-          : "Rata-rata Jabar";
-  const determinantOptions = DETERMINANT_GROUPS.flatMap((group) =>
-    group.keys.map((key) => ({
-      value: key,
-      label: METRICS[key].shortLabel,
-      group: group.label,
-    })),
-  );
   const row1 = "h-[350px] sm:h-[355px] xl:h-[360px] 2xl:h-[460px]";
-  const row2 = "h-[320px] sm:h-[325px] xl:h-[330px] 2xl:h-[390px]";
+  const row2 = "h-[350px] sm:h-[360px] xl:h-[420px] 2xl:h-[490px]";
   const row3 = "h-[390px] sm:h-[395px] xl:h-[400px] 2xl:h-[460px]";
 
   return (
@@ -209,62 +180,11 @@ export function CompactDashboard({
             />
           </div>
 
-          <FilterSelect
-            label="Ambang"
-            value={thresholdMode}
-            display={thresholdDisplay}
-            options={(
-              ["who20", "who10", "national14", "province"] as ThresholdMode[]
-            ).map((mode) => ({ value: mode, label: thresholdLabel(mode) }))}
-            onChange={(value) => onThresholdModeChange(value as ThresholdMode)}
-            className="col-span-1 xl:w-auto xl:min-w-[8.5rem] xl:flex-1"
-          />
-
-          <FilterSelect
-            label="Faktor"
-            value={determinant}
-            display={METRICS[determinant].shortLabel}
-            options={determinantOptions}
-            onChange={(value) => onDeterminantChange(value as DeterminantKey)}
-            className="col-span-1 xl:w-auto xl:min-w-[9rem] xl:flex-1"
-          />
-
-          <FilterSelect
-            label="Jeda"
-            value={String(lag)}
-            display={`${lag} tahun`}
-            options={[
-              { value: "0", label: "0 tahun" },
-              { value: "1", label: "1 tahun" },
-              { value: "2", label: "2 tahun" },
-            ]}
-            onChange={(value) => onLagChange(Number(value))}
-            className="col-span-1 xl:w-auto xl:min-w-[6.5rem] xl:flex-1"
-          />
-
-          <button
-            type="button"
-            onClick={() => onShowFlagsChange(!showFlags)}
-            aria-pressed={showFlags}
-            title={
-              showFlags ? "Sembunyikan tanda data" : "Tampilkan tanda data"
-            }
-            className={cn(
-              "flex h-12 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors xl:w-12 xl:px-0 2xl:h-14 2xl:w-14",
-              showFlags
-                ? "border-teal/30 bg-teal-soft/60 text-teal"
-                : "border-line-soft bg-white text-muted",
-            )}
-          >
-            <Flag className="h-4 w-4" />
-            <span className="xl:hidden">Tanda</span>
-          </button>
-
           <button
             type="button"
             onClick={onReset}
             title="Reset filter"
-            className="flex h-12 items-center justify-center gap-1.5 rounded-full border border-line-soft bg-white px-3 text-xs font-medium text-ink-soft transition-colors hover:text-teal xl:w-12 xl:px-0 2xl:h-14 2xl:w-14"
+            className="col-span-2 flex h-12 items-center justify-center gap-1.5 rounded-full border border-line-soft bg-white px-3 text-xs font-medium text-ink-soft transition-colors hover:text-teal xl:col-span-1 xl:w-12 xl:px-0 2xl:h-14 2xl:w-14"
           >
             <RotateCcw className="h-4 w-4" />
             <span className="xl:hidden">Reset</span>
@@ -278,8 +198,6 @@ export function CompactDashboard({
             year={year}
             lens={lens}
             threshold={threshold}
-            determinant={determinant}
-            lag={lag}
           />
         </div>
 
@@ -301,7 +219,7 @@ export function CompactDashboard({
                 onModeChange={onMapModeChange}
                 onSelectRegion={onSelectRegion}
                 activeCode={activeCode}
-                showFlags={showFlags}
+                showFlags={false}
               />
             </div>
             <div
@@ -317,7 +235,7 @@ export function CompactDashboard({
                 threshold={threshold}
                 onSelectRegion={onSelectRegion}
                 activeCode={activeCode}
-                showFlags={showFlags}
+                showFlags={false}
                 regionName={regionName}
                 onExpand={() => setExpanded("ranking")}
               />
@@ -334,7 +252,7 @@ export function CompactDashboard({
                 lens={lens}
                 onSelectRegion={onSelectRegion}
                 activeCode={activeCode}
-                showFlags={showFlags}
+                showFlags={false}
                 regionName={regionName}
               />
             </div>
@@ -365,12 +283,11 @@ export function CompactDashboard({
                 year={year}
                 lens={lens}
                 determinant={determinant}
-                lag={lag}
+                onDeterminantChange={onDeterminantChange}
                 regions={dashboard.regions}
                 visibleCodes={visibleCodes}
                 onSelectRegion={onSelectRegion}
                 activeCode={activeCode}
-                showFlags={showFlags}
               />
             </div>
             <div
@@ -403,7 +320,6 @@ export function CompactDashboard({
                 visibleCodes={visibleCodes}
                 onSelectRegion={onSelectRegion}
                 activeCode={activeCode}
-                showFlags={showFlags}
                 onExpand={() => setExpanded("heatmap")}
               />
             </div>
@@ -418,7 +334,6 @@ export function CompactDashboard({
                 visibleCodes={visibleCodes}
                 onSelectRegion={onSelectRegion}
                 activeCode={activeCode}
-                showFlags={showFlags}
                 onExpand={() => setExpanded("anc")}
               />
             </div>
@@ -469,7 +384,7 @@ export function CompactDashboard({
                   threshold={threshold}
                   onSelectRegion={onSelectRegion}
                   activeCode={activeCode}
-                  showFlags={showFlags}
+                  showFlags={false}
                   regionName={regionName}
                 />
               ) : expanded === "gap" ? (
@@ -493,7 +408,6 @@ export function CompactDashboard({
                   visibleCodes={visibleCodes}
                   onSelectRegion={onSelectRegion}
                   activeCode={activeCode}
-                  showFlags={showFlags}
                 />
               ) : (
                 <AncStageChart
@@ -504,7 +418,6 @@ export function CompactDashboard({
                   visibleCodes={visibleCodes}
                   onSelectRegion={onSelectRegion}
                   activeCode={activeCode}
-                  showFlags={showFlags}
                 />
               )}
             </div>

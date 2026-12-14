@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { Download, Flag } from 'lucide-react'
+import { Download } from 'lucide-react'
 import type { Lens, StuntingRecord } from '../lib/types'
 import { formatMetric, lensPrevalence } from '../lib/metrics'
 import { fmtCompact, fmtPct, fmtRatio } from '../lib/format'
-import { flagShortLabel } from '../lib/flags'
 import { cn } from '../lib/cn'
 import { ChartCard } from './ui'
 
@@ -43,7 +42,6 @@ function downloadCsv(records: StuntingRecord[], year: number, regionName: (code:
     'posyandu_aktif',
     'bidan_per_1000',
     'nakes_per_10000',
-    'flag',
   ]
   const rows = records.map((record) => [
     record.code,
@@ -68,7 +66,6 @@ function downloadCsv(records: StuntingRecord[], year: number, regionName: (code:
     record.posyanduActivePct ?? '',
     record.bidanPer1000 ?? '',
     record.nakesPer10k ?? '',
-    record.flags.join('|'),
   ])
   const csv = [header, ...rows].map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\r\n')
   const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' })
@@ -86,7 +83,6 @@ export function DataTable({
   lens,
   onSelectRegion,
   activeCode,
-  showFlags,
   regionName,
 }: {
   records: StuntingRecord[]
@@ -94,7 +90,6 @@ export function DataTable({
   lens: Lens
   onSelectRegion: (code: string) => void
   activeCode: string | null
-  showFlags: boolean
   regionName: (code: string) => string
 }) {
   const rows = useMemo(
@@ -116,7 +111,7 @@ export function DataTable({
           Unduh CSV
         </button>
       }
-      caption="Tabel ini adalah alternatif aksesibel untuk peta. Nilai kosong berarti data tidak tersedia atau ditandai; lihat kolom catatan di Metodologi."
+      caption="Tabel ini adalah alternatif aksesibel untuk peta. Nilai kosong berarti data tidak tersedia."
       bodyClassName="flex flex-col"
     >
       <p className="mb-1 text-[9px] text-muted lg:hidden">Geser tabel ke samping untuk melihat semua indikator.</p>
@@ -134,7 +129,6 @@ export function DataTable({
                   {column.label}
                 </th>
               ))}
-              <th className="px-2 py-2 text-center font-semibold">Catatan</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
@@ -164,19 +158,6 @@ export function DataTable({
                     {formatMetric(record[column.key], column.key)}
                   </td>
                 ))}
-                <td className="px-2 py-1.5 text-center">
-                  {showFlags && record.flags.length ? (
-                    <span
-                      className="inline-flex items-center gap-0.5 rounded-full bg-amber-soft/80 px-1.5 py-0.5 text-[8.5px] font-semibold text-amber"
-                      title={record.flags.map(flagShortLabel).join(', ')}
-                    >
-                      <Flag className="h-2.5 w-2.5" />
-                      {record.flags.length}
-                    </span>
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </td>
               </tr>
             ))}
           </tbody>

@@ -7,7 +7,6 @@ import type {
   GeoCollection,
   Lens,
   MapMode,
-  ThresholdMode,
 } from './lib/types'
 import {
   availableYears,
@@ -135,10 +134,7 @@ export default function App() {
   const [year, setYear] = useState(dashboard.meta.defaultYear)
   const [areaType, setAreaType] = useState<'all' | AreaType>('all')
   const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set())
-  const [thresholdMode, setThresholdMode] = useState<ThresholdMode>('who20')
   const [determinant, setDeterminant] = useState<DeterminantKey>(dashboard.meta.defaultDeterminant)
-  const [lag, setLag] = useState(0)
-  const [showFlags, setShowFlags] = useState(true)
   const [mapMode, setMapMode] = useState<MapMode>('prevalence')
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null)
   const [geo, setGeo] = useState<GeoCollection | null>(null)
@@ -203,7 +199,7 @@ export default function App() {
     [dashboard, year, areaType, selectedCodes],
   )
   const visibleCodes = useMemo(() => new Set(filteredRecords.map((record) => record.code)), [filteredRecords])
-  const threshold = thresholdValue(thresholdMode, province, lens)
+  const threshold = thresholdValue('who20', province, lens)
   const facts = useMemo(
     () => overviewFacts(dashboard, year, lens, filteredRecords),
     [dashboard, year, lens, filteredRecords],
@@ -233,10 +229,7 @@ export default function App() {
     setYear(dashboard.meta.defaultYear)
     setAreaType('all')
     setSelectedCodes(new Set())
-    setThresholdMode('who20')
     setDeterminant(dashboard.meta.defaultDeterminant)
-    setLag(0)
-    setShowFlags(true)
     setMapMode('prevalence')
     setSelectedRegion(null)
   }
@@ -265,14 +258,8 @@ export default function App() {
           onAreaTypeChange={setAreaType}
           selectedCodes={selectedCodes}
           onSelectedCodesChange={setSelectedCodes}
-          thresholdMode={thresholdMode}
-          onThresholdModeChange={setThresholdMode}
           determinant={determinant}
           onDeterminantChange={setDeterminant}
-          lag={lag}
-          onLagChange={setLag}
-          showFlags={showFlags}
-          onShowFlagsChange={setShowFlags}
           mapMode={mapMode}
           onMapModeChange={setMapMode}
           province={province}
@@ -299,14 +286,6 @@ export default function App() {
         regions={dashboard.regions}
         selectedCodes={selectedCodes}
         onSelectedCodesChange={setSelectedCodes}
-        thresholdMode={thresholdMode}
-        onThresholdModeChange={setThresholdMode}
-        determinant={determinant}
-        onDeterminantChange={setDeterminant}
-        lag={lag}
-        onLagChange={setLag}
-        showFlags={showFlags}
-        onShowFlagsChange={setShowFlags}
         onReset={handleReset}
       />
 
@@ -327,7 +306,7 @@ export default function App() {
             lens={lens}
             year={year}
             threshold={threshold}
-            thresholdMode={thresholdMode}
+            thresholdMode="who20"
           />
           <div className="mt-3 grid gap-3 lg:grid-cols-[1.55fr_0.85fr]">
             <StuntingMap
@@ -341,7 +320,7 @@ export default function App() {
               onModeChange={setMapMode}
               onSelectRegion={handleSelectRegion}
               activeCode={selectedRegion}
-              showFlags={showFlags}
+              showFlags={false}
             />
             <RankingChart
               records={filteredRecords}
@@ -351,7 +330,7 @@ export default function App() {
               threshold={threshold}
               onSelectRegion={handleSelectRegion}
               activeCode={selectedRegion}
-              showFlags={showFlags}
+              showFlags={false}
               regionName={regionName}
             />
           </div>
@@ -386,7 +365,7 @@ export default function App() {
             lens={lens}
             onSelectRegion={handleSelectRegion}
             activeCode={selectedRegion}
-            showFlags={showFlags}
+            showFlags={false}
             regionName={regionName}
           />
         </Section>
@@ -425,7 +404,7 @@ export default function App() {
           description="Sanitasi, ASI, BBLR, dan kapasitas layanan diuji sebagai asosiasi tingkat wilayah. Korelasi dipakai untuk memilih pertanyaan, bukan membuktikan sebab."
           aside={
             <Badge tone="sage">
-              <Database className="h-3 w-3" /> scatter lag {lag} th
+              <Database className="h-3 w-3" /> faktor tahun yang sama
             </Badge>
           }
         >
@@ -435,12 +414,11 @@ export default function App() {
               year={year}
               lens={lens}
               determinant={determinant}
-              lag={lag}
+              onDeterminantChange={setDeterminant}
               regions={dashboard.regions}
               visibleCodes={visibleCodes}
               onSelectRegion={handleSelectRegion}
               activeCode={selectedRegion}
-              showFlags={showFlags}
             />
             <ProfileHeatmap
               dashboard={dashboard}
@@ -449,7 +427,6 @@ export default function App() {
               visibleCodes={visibleCodes}
               onSelectRegion={handleSelectRegion}
               activeCode={selectedRegion}
-              showFlags={showFlags}
             />
           </div>
         </Section>
@@ -467,7 +444,6 @@ export default function App() {
             visibleCodes={visibleCodes}
             onSelectRegion={handleSelectRegion}
             activeCode={selectedRegion}
-            showFlags={showFlags}
           />
         </Section>
 
@@ -475,7 +451,7 @@ export default function App() {
           id="metodologi"
           kicker="06 · Metodologi"
           title="Apa yang bisa dan tidak bisa disimpulkan?"
-          description="Dua sumber hasil, formula turunan, bobot agregat, penanda data, dan keterbatasan. Baca bagian ini sebelum mengutip angka untuk kebijakan."
+          description="Dua sumber hasil, formula turunan, bobot agregat, pembersihan data, dan keterbatasan. Baca bagian ini sebelum mengutip angka untuk kebijakan."
           aside={
             <Badge tone="teal">
               <ShieldCheck className="h-3 w-3" /> transparan
@@ -490,7 +466,6 @@ export default function App() {
               lens={lens}
               onSelectRegion={handleSelectRegion}
               activeCode={selectedRegion}
-              showFlags={showFlags}
               regionName={regionName}
             />
           </div>

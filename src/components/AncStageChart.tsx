@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import type { Dashboard, StuntingRecord } from '../lib/types'
-import { flagShortLabel } from '../lib/flags'
 import { median, yearRecords } from '../lib/metrics'
 import { fmtPct } from '../lib/format'
 import { ChartCard, EmptyState, SegmentedControl } from './ui'
@@ -35,7 +34,6 @@ export function AncStageChart({
   visibleCodes,
   onSelectRegion,
   activeCode,
-  showFlags,
   compact = false,
   onExpand,
   fullscreen = false,
@@ -45,7 +43,6 @@ export function AncStageChart({
   visibleCodes: Set<string>
   onSelectRegion: (code: string) => void
   activeCode: string | null
-  showFlags: boolean
   compact?: boolean
   onExpand?: () => void
   fullscreen?: boolean
@@ -99,8 +96,7 @@ export function AncStageChart({
         compact ? undefined : (
           <span>
             Sumber: e-PPGBM Dinkes. K1/K4/K6 adalah persentase cakupan terhadap target, bukan jumlah ibu yang sama.
-            K4 lebih tinggi dari K1 di {invalidCount} wilayah; nilai itu ditandai dan tidak dihitung sebagai drop-out.{' '}
-            {showFlags ? 'Tanda amber = ada catatan data.' : ''}
+            K4 lebih tinggi dari K1 di {invalidCount} wilayah dan tidak dihitung sebagai drop-out.
           </span>
         )
       }
@@ -164,16 +160,7 @@ export function AncStageChart({
                   strokeWidth="2"
                 />
                 {province.k1 !== null ? <circle cx={x(province.k1)} cy="40" r="4" fill={COLORS.k1} /> : null}
-                {province.k4 !== null ? (
-                  <circle
-                    cx={x(province.k4)}
-                    cy="40"
-                    r={province.k1 !== null && province.k4 > province.k1 ? 5.5 : 4}
-                    fill={COLORS.k4}
-                    stroke={province.k1 !== null && province.k4 > province.k1 ? '#b4731f' : 'none'}
-                    strokeDasharray="2 1.5"
-                  />
-                ) : null}
+                {province.k4 !== null ? <circle cx={x(province.k4)} cy="40" r="4" fill={COLORS.k4} /> : null}
                 {province.k6 !== null ? <circle cx={x(province.k6)} cy="40" r="4" fill={COLORS.k6} /> : null}
                 <text x={LEFT + TRACK + 18} y="43" fontSize="7.5" fill="#40504d">
                   {clampLabel(province.k1)}
@@ -190,16 +177,12 @@ export function AncStageChart({
             {displayRows.map((record, index) => {
               const region = regionMap.get(record.code)
               const yPos = rowStart + index * rowHeight
-              const invalid = record.k1 !== null && record.k4 !== null && record.k4 > record.k1
-              const flagged = showFlags && record.flags.length > 0
               const values = [record.k1, record.k4, record.k6]
               const title = [
                 region?.shortName ?? record.code,
                 `K1 ${clampLabel(record.k1)}%`,
                 `K4 ${clampLabel(record.k4)}%`,
                 `K6 ${clampLabel(record.k6)}%`,
-                invalid ? 'K4 > K1 (tidak konsisten)' : '',
-                record.flags.length ? record.flags.map(flagShortLabel).join(', ') : '',
               ]
                 .filter(Boolean)
                 .join(' · ')
@@ -227,8 +210,6 @@ export function AncStageChart({
                   <text x="8" y={yPos + 3} fontSize={compact && !fullscreen ? 8 : 9.5} fontWeight={activeCode === record.code ? 700 : 500} fill="#40504d">
                     {region?.shortName ?? record.code}
                   </text>
-                  {flagged ? <circle cx={LEFT - 12} cy={yPos} r="2" fill="#b4731f" /> : null}
-
                   {record.k1 !== null && record.k4 !== null ? (
                     <line
                       x1={x(record.k1)}
@@ -250,16 +231,7 @@ export function AncStageChart({
                     />
                   ) : null}
                   {record.k1 !== null ? <circle cx={x(record.k1)} cy={yPos} r={compact ? 3.1 : 3.8} fill={COLORS.k1} /> : null}
-                  {record.k4 !== null ? (
-                    <circle
-                      cx={x(record.k4)}
-                      cy={yPos}
-                      r={compact ? (invalid ? 4.2 : 3.1) : invalid ? 5 : 3.8}
-                      fill={COLORS.k4}
-                      stroke={invalid ? '#b4731f' : 'none'}
-                      strokeDasharray="2 1.5"
-                    />
-                  ) : null}
+                  {record.k4 !== null ? <circle cx={x(record.k4)} cy={yPos} r={compact ? 3.1 : 3.8} fill={COLORS.k4} /> : null}
                   {record.k6 !== null ? <circle cx={x(record.k6)} cy={yPos} r={compact ? 3.1 : 3.8} fill={COLORS.k6} /> : null}
 
                   {values.map((value, valueIndex) => (
@@ -273,12 +245,6 @@ export function AncStageChart({
                       {value === null ? '—' : clampLabel(value)}
                     </text>
                   ))}
-
-                  {invalid ? (
-                    <text x={LEFT + TRACK + 110} y={yPos + 3} fontSize={compact ? 7 : 8} fontWeight="700" fill="#b4731f">
-                      !
-                    </text>
-                  ) : null}
                 </g>
               )
             })}
@@ -303,12 +269,9 @@ export function AncStageChart({
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS.k6 }} /> K6
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full border border-amber" /> K4 &gt; K1
-          </span>
         </div>
         <span className="text-[9px] text-muted">
-          {rows.length} wilayah · {invalidCount} tidak konsisten · scroll
+          {rows.length} daerah · geser untuk semua
         </span>
       </div>
     </ChartCard>
