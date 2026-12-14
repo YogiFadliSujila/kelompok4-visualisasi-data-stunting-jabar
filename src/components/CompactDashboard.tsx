@@ -90,7 +90,7 @@ export function CompactDashboard({
   const regionName = (code: string) =>
     dashboard.regions.find((region) => region.code === code)?.shortName ?? code;
   const row1 = "h-[350px] sm:h-[355px] xl:h-[360px] 2xl:h-[460px]";
-  const row2 = "h-[350px] sm:h-[360px] xl:h-[420px] 2xl:h-[490px]";
+  const row2 = "h-[320px] sm:h-[325px] xl:h-[330px] 2xl:h-[390px]";
   const row3 = "h-[390px] sm:h-[395px] xl:h-[400px] 2xl:h-[460px]";
 
   return (

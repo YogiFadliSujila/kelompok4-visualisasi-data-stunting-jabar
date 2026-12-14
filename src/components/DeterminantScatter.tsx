@@ -10,7 +10,6 @@ import {
   topResiduals,
 } from '../lib/metrics'
 import { fmtCompact, fmtPct, fmtPctPoint, fmtRate } from '../lib/format'
-import { cn } from '../lib/cn'
 import { useECharts } from '../lib/useECharts'
 import { ChartCard, EmptyState, LegendDots, SegmentedControl } from './ui'
 
@@ -47,7 +46,7 @@ function axisXName(determinant: DeterminantKey): string {
   return definition.shortLabel
 }
 
-function DeterminantPicker({
+function DeterminantSelect({
   value,
   onChange,
 }: {
@@ -55,38 +54,22 @@ function DeterminantPicker({
   onChange: (key: DeterminantKey) => void
 }) {
   return (
-    <div
-      className="hide-scrollbar flex gap-x-2 gap-y-1 overflow-x-auto pb-1 xl:flex-wrap xl:overflow-visible"
-      role="group"
-      aria-label="Pilih faktor risiko"
+    <select
+      value={value}
+      aria-label="Faktor risiko"
+      onChange={(event) => onChange(event.target.value as DeterminantKey)}
+      className="h-7 max-w-[9.5rem] rounded-md border border-line bg-white/70 px-1.5 text-[9.5px] font-semibold text-ink outline-none focus:border-teal"
     >
       {DETERMINANT_GROUPS.map((group) => (
-        <div
-          key={group.label}
-          className="flex shrink-0 items-center gap-1 xl:shrink xl:flex-wrap"
-        >
-          <span className="mr-0.5 whitespace-nowrap text-[7.5px] font-bold uppercase tracking-[0.1em] text-muted">
-            {group.label}
-          </span>
+        <optgroup key={group.label} label={group.label}>
           {group.keys.map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={value === key}
-              onClick={() => onChange(key)}
-              className={cn(
-                'whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[9px] font-semibold transition-colors',
-                value === key
-                  ? 'border-teal bg-teal text-white'
-                  : 'border-line-soft bg-white text-ink-soft hover:border-teal/40 hover:text-teal',
-              )}
-            >
+            <option key={key} value={key}>
               {METRICS[key].shortLabel}
-            </button>
+            </option>
           ))}
-        </div>
+        </optgroup>
       ))}
-    </div>
+    </select>
   )
 }
 
@@ -324,16 +307,19 @@ export function DeterminantScatter({
       title="Faktor yang terkait stunting"
       subtitle={compact ? undefined : `${METRICS[determinant].shortLabel} vs angka stunting ${lens === 'survey' ? 'survei' : 'program'} pada tahun yang sama`}
       actions={
-        <SegmentedControl
-          value={mode}
-          label="Rentang data"
-          options={[
-            { value: 'pooled', label: 'Semua tahun' },
-            { value: 'year', label: 'Tahun ini' },
-          ]}
-          onChange={(value) => setMode(value as 'pooled' | 'year')}
-          size="sm"
-        />
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
+          <DeterminantSelect value={determinant} onChange={onDeterminantChange} />
+          <SegmentedControl
+            value={mode}
+            label="Rentang data"
+            options={[
+              { value: 'pooled', label: 'Semua tahun' },
+              { value: 'year', label: 'Tahun ini' },
+            ]}
+            onChange={(value) => setMode(value as 'pooled' | 'year')}
+            size="sm"
+          />
+        </div>
       }
       caption={
         compact ? undefined : (
@@ -346,9 +332,6 @@ export function DeterminantScatter({
       }
       bodyClassName={compact ? 'flex flex-col' : 'grid gap-5 lg:grid-cols-[1fr_16rem]'}
     >
-      <div className={compact ? 'min-w-0' : 'min-w-0 lg:col-span-2'}>
-        <DeterminantPicker value={determinant} onChange={onDeterminantChange} />
-      </div>
       {points.length >= 5 ? (
         <>
           <div className="min-w-0">
@@ -356,7 +339,7 @@ export function DeterminantScatter({
               ref={containerRef}
               role="img"
               aria-label={`Hubungan ${METRICS[determinant].shortLabel} dengan angka stunting ${year}`}
-              className={compact ? 'h-[210px] w-full min-w-0 xl:h-[230px] 2xl:h-[300px]' : 'h-[380px] w-full min-w-0'}
+              className={compact ? 'h-[210px] w-full min-w-0 2xl:h-[300px]' : 'h-[380px] w-full min-w-0'}
             />
             {compact ? null : (
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
