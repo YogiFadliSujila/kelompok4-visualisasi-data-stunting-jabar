@@ -282,9 +282,7 @@ export default function App() {
           threshold={threshold}
           onSelectRegion={handleSelectRegion}
           activeCode={selectedRegion}
-          onOpenReport={() => setView('report')}
           onReset={handleReset}
-          source={source}
         />
       ) : (
         <>

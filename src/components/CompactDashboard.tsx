@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Flag, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { Flag, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import type {
   AreaType,
   Dashboard,
@@ -12,9 +12,7 @@ import type {
   ThresholdMode,
 } from "../lib/types";
 import { DETERMINANT_GROUPS, METRICS, thresholdLabel } from "../lib/metrics";
-import type { DashboardSourceState } from "../lib/useDashboardData";
 import { cn } from "../lib/cn";
-import { DataSourcePill } from "./ui";
 import { FilterSelect } from "./FilterSelect";
 import { RegionMultiSelect } from "./RegionMultiSelect";
 import { CompactKpis } from "./CompactKpis";
@@ -57,9 +55,7 @@ export function CompactDashboard({
   threshold,
   onSelectRegion,
   activeCode,
-  onOpenReport,
   onReset,
-  source,
 }: {
   dashboard: Dashboard;
   geo: GeoCollection | null;
@@ -90,9 +86,7 @@ export function CompactDashboard({
   threshold: number;
   onSelectRegion: (code: string) => void;
   activeCode: string | null;
-  onOpenReport: () => void;
   onReset: () => void;
-  source: DashboardSourceState;
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [expanded, setExpanded] = useState<
