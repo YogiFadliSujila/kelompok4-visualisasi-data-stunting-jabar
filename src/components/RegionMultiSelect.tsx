@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, MapPin, Search, X } from 'lucide-react'
+import { Check, ChevronDown, MapPin, Minus, Search, X } from 'lucide-react'
 import type { Region } from '../lib/types'
 import { cn } from '../lib/cn'
 
@@ -15,7 +15,9 @@ export function RegionMultiSelect({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const rootRef = useRef<HTMLDivElement | null>(null)
-  const allSelected = selected.size === 0
+  const allSelected = regions.length > 0 && regions.every((region) => selected.has(region.code))
+  const noneSelected = selected.size === 0
+  const partiallySelected = !allSelected && !noneSelected
 
   useEffect(() => {
     if (!open) return
@@ -48,26 +50,26 @@ export function RegionMultiSelect({
   const kota = filtered.filter((region) => region.type === 'kota')
 
   const toggle = (code: string) => {
-    if (allSelected) {
-      const next = new Set(regions.map((region) => region.code))
-      next.delete(code)
-      onChange(next)
-      return
-    }
     const next = new Set(selected)
     if (next.has(code)) next.delete(code)
     else next.add(code)
-    if (next.size === regions.length) onChange(new Set())
-    else onChange(next)
+    onChange(next)
   }
 
+  const selectAll = () => onChange(new Set(regions.map((region) => region.code)))
   const clearAll = () => onChange(new Set())
+  const toggleAll = () => {
+    if (allSelected) clearAll()
+    else selectAll()
+  }
 
   const label = allSelected
     ? `Semua wilayah (${regions.length})`
-    : selected.size === 1
-      ? (regions.find((region) => selected.has(region.code))?.shortName ?? '1 wilayah')
-      : `${selected.size} wilayah`
+    : noneSelected
+      ? 'Tidak ada wilayah'
+      : selected.size === 1
+        ? (regions.find((region) => selected.has(region.code))?.shortName ?? '1 wilayah')
+        : `${selected.size} wilayah`
 
   return (
     <div ref={rootRef} className="relative">
@@ -107,9 +109,15 @@ export function RegionMultiSelect({
               ) : null}
             </div>
             <div className="mt-2 flex items-center justify-between text-[10px] text-muted">
-              <span>{allSelected ? 'Semua wilayah dipilih' : `${selected.size} dari ${regions.length} dipilih`}</span>
-              <button type="button" onClick={clearAll} className="font-semibold text-teal hover:underline">
-                Pilih semua
+              <span>
+                {allSelected
+                  ? 'Semua wilayah dipilih'
+                  : noneSelected
+                    ? 'Tidak ada wilayah dipilih'
+                    : `${selected.size} dari ${regions.length} dipilih`}
+              </span>
+              <button type="button" onClick={toggleAll} className="font-semibold text-teal hover:underline">
+                {allSelected ? 'Batalkan semua' : 'Pilih semua'}
               </button>
             </div>
           </div>
@@ -117,16 +125,20 @@ export function RegionMultiSelect({
           <div className="max-h-[20rem] overflow-y-auto p-1.5">
             <button
               type="button"
-              onClick={clearAll}
+              role="checkbox"
+              aria-checked={allSelected ? true : partiallySelected ? 'mixed' : false}
+              onClick={toggleAll}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-ink hover:bg-white/70"
             >
               <span
                 className={cn(
                   'flex h-4 w-4 items-center justify-center rounded border',
-                  allSelected ? 'border-teal bg-teal text-white' : 'border-line bg-white',
+                  allSelected || partiallySelected
+                    ? 'border-teal bg-teal text-white'
+                    : 'border-line bg-white',
                 )}
               >
-                {allSelected ? <Check className="h-3 w-3" /> : null}
+                {allSelected ? <Check className="h-3 w-3" /> : partiallySelected ? <Minus className="h-3 w-3" /> : null}
               </span>
               Semua wilayah
             </button>
@@ -141,7 +153,7 @@ export function RegionMultiSelect({
                     {group.title} · {group.items.length}
                   </p>
                   {group.items.map((region) => {
-                    const checked = allSelected || selected.has(region.code)
+                    const checked = selected.has(region.code)
                     return (
                       <button
                         key={region.code}

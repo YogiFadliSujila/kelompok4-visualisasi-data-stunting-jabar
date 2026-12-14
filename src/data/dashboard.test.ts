@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import dashboardJson from './dashboard.json'
+import { filterRecords } from '../lib/metrics'
 import type { Dashboard } from '../lib/types'
 
 const dashboard = dashboardJson as unknown as Dashboard
@@ -33,6 +34,13 @@ describe('integritas dashboard', () => {
     const province = dashboard.province.find((row) => row.year === 2023)
     expect(province?.recordingRatio).toBeGreaterThan(0.2)
     expect(province?.recordingRatio).toBeLessThan(0.22)
+  })
+
+  it('memfilter wilayah berdasarkan pilihan eksplisit', () => {
+    expect(filterRecords(dashboard, 2023, 'all', new Set(['3201']))).toHaveLength(1)
+    expect(filterRecords(dashboard, 2023, 'all', new Set())).toHaveLength(0)
+    const allCodes = new Set(dashboard.regions.map((region) => region.code))
+    expect(filterRecords(dashboard, 2023, 'all', allCodes)).toHaveLength(27)
   })
 
   it('menandai denominator ekstrem dan nilai yang tidak valid', () => {

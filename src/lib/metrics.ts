@@ -298,7 +298,7 @@ export function filterRecords(
     const region = regionMap.get(record.code)
     if (!region) return false
     if (areaType !== 'all' && region.type !== areaType) return false
-    if (selectedCodes.size > 0 && !selectedCodes.has(record.code)) return false
+    if (!selectedCodes.has(record.code)) return false
     return true
   })
 }

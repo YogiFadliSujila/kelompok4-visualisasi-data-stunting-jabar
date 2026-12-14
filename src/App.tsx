@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ArrowRight, Database, Map, ShieldCheck } from 'lucide-react'
 import type {
   AreaType,
@@ -133,7 +133,10 @@ export default function App() {
   const [lens, setLens] = useState<Lens>(dashboard.meta.defaultLens)
   const [year, setYear] = useState(dashboard.meta.defaultYear)
   const [areaType, setAreaType] = useState<'all' | AreaType>('all')
-  const [selectedCodes, setSelectedCodes] = useState<Set<string>>(new Set())
+  const [selectedCodes, setSelectedCodes] = useState<Set<string>>(
+    () => new Set(dashboard.regions.map((region) => region.code)),
+  )
+  const regionCodesRef = useRef<Set<string>>(new Set(dashboard.regions.map((region) => region.code)))
   const [determinant, setDeterminant] = useState<DeterminantKey>(dashboard.meta.defaultDeterminant)
   const [mapMode, setMapMode] = useState<MapMode>('prevalence')
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null)
@@ -166,10 +169,18 @@ export default function App() {
   // Saat data Supabase masuk, pertahankan pilihan pengguna yang masih valid.
   useEffect(() => {
     const codes = new Set(dashboard.regions.map((region) => region.code))
+    const previousCodes = regionCodesRef.current
+    const hadAllSelected =
+      previousCodes.size > 0 &&
+      selectedCodes.size === previousCodes.size &&
+      [...previousCodes].every((code) => selectedCodes.has(code))
     setSelectedCodes((previous) => {
+      if (hadAllSelected) return new Set(codes)
+      if (previous.size === 0) return previous
       const next = new Set([...previous].filter((code) => codes.has(code)))
       return next.size === previous.size ? previous : next
     })
+    regionCodesRef.current = codes
     setSelectedRegion((previous) => (previous && !codes.has(previous) ? null : previous))
 
     const determinantKeys = new Set(DETERMINANT_GROUPS.flatMap((group) => group.keys))
@@ -228,7 +239,7 @@ export default function App() {
     setLens('survey')
     setYear(dashboard.meta.defaultYear)
     setAreaType('all')
-    setSelectedCodes(new Set())
+    setSelectedCodes(new Set(dashboard.regions.map((region) => region.code)))
     setDeterminant(dashboard.meta.defaultDeterminant)
     setMapMode('prevalence')
     setSelectedRegion(null)

@@ -50,10 +50,16 @@ export function TrendChart({
     [dashboard],
   )
 
+  const allSelected = useMemo(
+    () => regions.length > 0 && regions.every((region) => selectedCodes.has(region.code)),
+    [regions, selectedCodes],
+  )
+
   const pickedRegions = useMemo(() => {
     const eligible = regions.filter((region) => areaType === 'all' || region.type === areaType)
     const eligibleCodes = new Set(eligible.map((region) => region.code))
-    if (selectedCodes.size > 0) {
+    if (!allSelected) {
+      if (selectedCodes.size === 0) return []
       return eligible
         .filter((region) => selectedCodes.has(region.code))
         .sort((a, b) => a.code.localeCompare(b.code))
@@ -70,7 +76,7 @@ export function TrendChart({
       .slice(0, 3)
       .map((record) => regionMap.get(record.code))
       .filter((region): region is Region => Boolean(region))
-  }, [selectedCodes, regions, dashboard, year, lens, areaType, tab, burdenSource, regionMap])
+  }, [selectedCodes, allSelected, regions, dashboard, year, lens, areaType, tab, burdenSource, regionMap])
 
   const option = useMemo<EChartsCoreOption>(() => {
     const provinceRows = YEARS.map((entry) => dashboard.province.find((row) => row.year === entry))
@@ -286,8 +292,10 @@ export function TrendChart({
         compact ? undefined : (
         <span>
           {pickedRegions.length === 0
-            ? 'Tidak ada wilayah dengan nilai pada tahun ini; hanya garis Jabar.'
-            : selectedCodes.size > 0
+            ? selectedCodes.size === 0
+              ? 'Tidak ada wilayah dipilih; hanya garis Jabar.'
+              : 'Tidak ada wilayah dengan nilai pada tahun ini; hanya garis Jabar.'
+            : !allSelected && selectedCodes.size > 0
               ? `Menampilkan ${pickedRegions.length} wilayah terpilih`
               : 'Menampilkan 3 wilayah dengan nilai tertinggi'}{' '}
           {pickedRegions.length ? '+ rata-rata Jabar.' : ''}{' '}
