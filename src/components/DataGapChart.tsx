@@ -65,8 +65,8 @@ export function DataGapChart({
           return `<div style="min-width:220px;padding:9px 11px;font-family:Inter Variable,Inter,sans-serif">
             <div style="font-weight:700;font-size:12px">${regionName(record.code)}</div>
             <div style="margin-top:4px;font-size:17px;font-weight:700">${fmtRatio(record.recordingRatio)}</div>
-            <div style="margin-top:2px;font-size:10px;color:#40504d">Terdata ${fmtCompact(record.recordedCount)} · estimasi ${fmtCompact(record.estimatedBurden)}</div>
-            <div style="margin-top:4px;font-size:9px;color:#6d7268">Rasio indikatif, bukan cakupan resmi</div>
+            <div style="margin-top:2px;font-size:10px;color:#40504d">Tercatat ${fmtCompact(record.recordedCount)} · perkiraan ${fmtCompact(record.estimatedBurden)}</div>
+            <div style="margin-top:4px;font-size:9px;color:#6d7268">Pencatatan kasus, bukan cakupan resmi</div>
           </div>`
         },
       },
@@ -137,7 +137,7 @@ export function DataGapChart({
 
   const gapInsight =
     compact && province.recordingRatio !== null
-      ? `Hanya ${fmtRatio(province.recordingRatio)} estimasi kasus tercatat · scroll.`
+      ? `Jabar baru mencatat ${fmtRatio(province.recordingRatio)} dari perkiraan kasus.`
       : undefined
 
   return (
@@ -146,15 +146,15 @@ export function DataGapChart({
       fullscreen={fullscreen}
       onExpand={onExpand}
       insight={gapInsight}
-      title="Kesenjangan pencatatan"
-      subtitle={compact ? undefined : `Kasus terdata e-PPGBM ÷ estimasi beban survei · ${year}`}
+      title={compact ? 'Pencatatan kasus terendah' : 'Cakupan pencatatan kasus per daerah'}
+      subtitle={compact ? undefined : `Kasus tercatat program dibanding perkiraan dari survei · ${year}`}
       actions={
         compact ? undefined : (
           <select
             value={limit}
             onChange={(event) => setLimit(event.target.value)}
             className="h-8 rounded-md border border-line bg-white/70 px-2 text-[10px] font-semibold text-ink outline-none focus:border-teal"
-            aria-label="Jumlah wilayah pada grafik kesenjangan pencatatan"
+            aria-label="Jumlah daerah pada grafik pencatatan kasus"
           >
             <option value="15">15 terendah</option>
             <option value="all">Semua</option>
@@ -164,9 +164,9 @@ export function DataGapChart({
       caption={
         compact ? undefined : (
           <span>
-            Estimasi = prevalensi SSGI/SKI × balita ditimbang. Terdata = jumlah e-PPGBM. Rasio rendah berarti ruang
-            validasi pencatatan lebih besar, bukan otomatis berarti prevalensi lebih rendah. Rasio di atas 100% berarti
-            kasus terdata melebihi estimasi survei. Garis putus-putus = rasio Jabar {fmtRatio(province.recordingRatio)}.
+            Perkiraan = angka survei × balita ditimbang. Tercatat = jumlah kasus dari program e-PPGBM. Persentase rendah
+            berarti masih banyak kasus yang belum tercatat, bukan berarti stunting otomatis lebih rendah. Di atas 100%
+            berarti kasus tercatat melebihi perkiraan. Garis putus-putus = rata-rata Jabar {fmtRatio(province.recordingRatio)}.
           </span>
         )
       }
@@ -178,7 +178,7 @@ export function DataGapChart({
             <div
               ref={containerRef}
               role="img"
-              aria-label={`Kesenjangan pencatatan ${year}`}
+              aria-label={`Pencatatan kasus terendah ${year}`}
               style={{ height: fullscreen ? Math.max(240, rows.length * 25 + 44) : Math.max(180, rows.length * 19 + 28) }}
               className="w-full min-w-0"
             />
@@ -194,8 +194,8 @@ export function DataGapChart({
         )
       ) : (
         <EmptyState
-          title="Rasio pencatatan tidak tersedia"
-          body="Metrik ini membutuhkan prevalensi survei, estimasi beban, dan jumlah terdata pada tahun yang sama. Coba tahun 2019–2024."
+          title="Data pencatatan belum tersedia"
+          body="Grafik ini membutuhkan angka survei, perkiraan kasus, dan jumlah kasus tercatat pada tahun yang sama. Coba tahun 2019–2024."
         />
       )}
     </ChartCard>

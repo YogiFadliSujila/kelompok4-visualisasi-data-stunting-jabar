@@ -238,15 +238,17 @@ export function TrendChart({
       tab === 'prevalence'
         ? `${Math.abs(delta).toFixed(1).replace('.', ',')} poin`
         : `${fmtCompact(Math.abs(delta))} balita`
-    return `Jabar ${delta <= 0 ? 'turun' : 'naik'} ${amount} sejak ${YEARS[firstIndex]}.`
+    return `${tab === 'prevalence' ? 'Angka stunting' : 'Jumlah kasus'} Jabar ${
+      delta <= 0 ? 'turun' : 'naik'
+    } ${amount} sejak ${YEARS[firstIndex]}.`
   }, [compact, tab, lens, burdenSource, dashboard.province])
 
   const { containerRef } = useECharts(option)
-  const title = tab === 'prevalence' ? 'Tren prevalensi' : 'Tren beban'
+  const title = tab === 'prevalence' ? 'Perkembangan angka stunting' : 'Perkembangan jumlah kasus'
   const subtitle =
     tab === 'prevalence'
-      ? `${lens === 'survey' ? 'SSGI/SKI' : 'e-PPGBM'} · garis putus-putus = Jabar terbobot`
-      : `${burdenSource === 'estimated' ? 'Estimasi beban survei' : 'Beban terdata e-PPGBM'} · garis putus-putus = Jabar`
+      ? `${lens === 'survey' ? 'Survei SSGI/SKI' : 'Data program e-PPGBM'} · garis putus-putus = rata-rata Jabar`
+      : `${burdenSource === 'estimated' ? 'Perkiraan dari survei' : 'Kasus tercatat program'} · garis putus-putus = Jabar`
 
   return (
     <ChartCard
@@ -260,8 +262,8 @@ export function TrendChart({
             value={tab}
             label="Jenis tren"
             options={[
-              { value: 'prevalence', label: 'Prevalensi' },
-              { value: 'burden', label: 'Beban' },
+              { value: 'prevalence', label: 'Persentase' },
+              { value: 'burden', label: 'Jumlah kasus' },
             ]}
             onChange={(value) => setTab(value as TrendTab)}
             size="sm"
@@ -269,10 +271,10 @@ export function TrendChart({
           {tab === 'burden' ? (
             <SegmentedControl
               value={burdenSource}
-              label="Sumber beban"
+              label="Sumber jumlah kasus"
               options={[
-                { value: 'estimated', label: 'Estimasi' },
-                { value: 'recorded', label: 'Terdata' },
+                { value: 'estimated', label: 'Perkiraan' },
+                { value: 'recorded', label: 'Tercatat' },
               ]}
               onChange={(value) => setBurdenSource(value as BurdenSource)}
               size="sm"
@@ -300,7 +302,7 @@ export function TrendChart({
         <div
           ref={containerRef}
           role="img"
-          aria-label={`Tren ${tab === 'prevalence' ? 'prevalensi' : 'beban'} ${year}`}
+          aria-label={`Perkembangan ${tab === 'prevalence' ? 'angka stunting' : 'jumlah kasus'} ${year}`}
           className={compact ? 'h-[210px] w-full min-w-0 2xl:h-[300px]' : 'h-[340px] w-full min-w-0'}
         />
       ) : (

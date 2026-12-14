@@ -158,13 +158,13 @@ export function KpiCards({
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard
-        label={lens === 'survey' ? 'Prevalensi survei Jabar' : 'Prevalensi program Jabar'}
+        label={lens === 'survey' ? 'Angka stunting survei Jabar' : 'Angka stunting program Jabar'}
         value={fmtPct(prevalence, 1)}
         delta={prevalenceDelta}
         goodDirection="down"
         subline={
           <>
-            Rata-rata terbobot 27 wilayah. Pembanding:{' '}
+            Rata-rata 27 daerah, ditimbang jumlah balita. Pembanding:{' '}
             <span className="font-semibold text-ink">{previousPrevalence?.year ?? '—'}</span>.
           </>
         }
@@ -174,7 +174,7 @@ export function KpiCards({
       />
 
       <KpiCard
-        label={lens === 'survey' ? 'Estimasi beban' : 'Beban terdata'}
+        label={lens === 'survey' ? 'Perkiraan jumlah balita stunting' : 'Jumlah balita stunting tercatat'}
         value={fmtCompact(burden)}
         delta={burdenDelta}
         goodDirection="down"
@@ -182,16 +182,16 @@ export function KpiCards({
         subline={
           lens === 'survey' ? (
             <>
-              Balita terdata e-PPGBM: <span className="font-semibold text-ink">{fmtNumber(province.recordedCount)}</span>{' '}
-              ({fmtRatio(province.recordingRatio)} dari estimasi).
+              Kasus tercatat program: <span className="font-semibold text-ink">{fmtNumber(province.recordedCount)}</span>{' '}
+              ({fmtRatio(province.recordingRatio)} dari perkiraan).
             </>
           ) : province.estimatedBurden !== null ? (
             <>
-              Estimasi survei: <span className="font-semibold text-ink">{fmtCompact(province.estimatedBurden)}</span>{' '}
-              balita. Sumber berbeda, jangan disamakan.
+              Perkiraan dari survei: <span className="font-semibold text-ink">{fmtCompact(province.estimatedBurden)}</span>{' '}
+              balita. Sumbernya berbeda, jangan disamakan.
             </>
           ) : (
-            <>Estimasi survei tidak tersedia pada tahun ini. Beban terdata tetap ditampilkan.</>
+            <>Perkiraan survei tidak tersedia pada tahun ini. Jumlah kasus tercatat tetap ditampilkan.</>
           )
         }
         spark={burdenSeries}
@@ -200,13 +200,13 @@ export function KpiCards({
       />
 
       <KpiCard
-        label="Wilayah di atas ambang"
+        label="Daerah di atas ambang"
         value={`${above}/${valid}`}
         delta={null}
         goodDirection="down"
         subline={
           <>
-            {thresholdLabel(thresholdMode)}. Kategori WHO memakai prevalensi lensa aktif.
+            {thresholdLabel(thresholdMode)}. Ambang memakai angka stunting pada data yang dipilih.
           </>
         }
         icon={<ShieldAlert className="h-3.5 w-3.5" />}
@@ -218,7 +218,7 @@ export function KpiCards({
                   <span
                     key={band.label}
                     style={{ width: `${(band.count / Math.max(valid, 1)) * 100}%`, backgroundColor: band.color }}
-                    title={`${band.label}: ${band.count} wilayah`}
+                    title={`${band.label}: ${band.count} daerah`}
                   />
                 ) : null,
               )}
@@ -236,19 +236,19 @@ export function KpiCards({
       />
 
       <KpiCard
-        label="Rasio terdata / estimasi"
+        label="Pencatatan kasus"
         value={fmtRatio(province.recordingRatio)}
         delta={ratioDelta}
         goodDirection="up"
-        deltaSuffix=" pp"
+        deltaSuffix=" poin"
         subline={
           province.recordingRatio !== null ? (
             <>
-              Kasus terdata dibanding estimasi survei. Selisih indikatif{' '}
+              Kasus tercatat dibanding perkiraan. Belum tercatat: {' '}
               <span className="font-semibold text-ink">{fmtRatio(1 - province.recordingRatio)}</span>.
             </>
           ) : (
-            <>Tidak tersedia: estimasi survei tidak ada pada tahun ini. Beralih ke tahun lain atau lensa survei.</>
+            <>Tidak tersedia: perkiraan survei tidak ada pada tahun ini. Coba tahun lain atau data survei.</>
           )
         }
         spark={ratioSeries}

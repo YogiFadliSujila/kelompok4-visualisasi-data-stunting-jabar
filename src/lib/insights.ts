@@ -1,4 +1,4 @@
-import { fmtCompact, fmtPct, fmtPctPoint, fmtRatio } from './format'
+import { fmtCompact, fmtNumber, fmtPct, fmtRatio } from './format'
 import {
   METRICS,
   DETERMINANT_KEYS,
@@ -19,25 +19,25 @@ export const QUADRANTS: Record<
   priority: {
     label: 'Prioritas utama',
     short: 'Prioritas',
-    description: 'Prevalensi dan beban sama-sama tinggi.',
+    description: 'Angka stunting dan jumlah kasus sama-sama tinggi.',
     color: '#9f2d35',
   },
   prevalence: {
-    label: 'Intensif prevalensi',
-    short: 'Intensif',
-    description: 'Prevalensi tinggi, tetapi jumlah kasus relatif lebih kecil.',
+    label: 'Angka tinggi',
+    short: 'Angka tinggi',
+    description: 'Angka stunting tinggi, tetapi jumlah kasus relatif lebih sedikit.',
     color: '#c47a1e',
   },
   burden: {
-    label: 'Skala beban',
-    short: 'Skala beban',
-    description: 'Prevalensi lebih rendah, tetapi jumlah kasus besar.',
+    label: 'Kasus banyak',
+    short: 'Kasus banyak',
+    description: 'Jumlah kasus besar, meskipun angka stunting tidak setinggi itu.',
     color: '#256b6b',
   },
   monitor: {
-    label: 'Pemantauan rutin',
-    short: 'Pemantauan',
-    description: 'Prevalensi dan beban relatif lebih rendah.',
+    label: 'Perlu dipantau',
+    short: 'Pantau',
+    description: 'Angka dan jumlah kasus relatif lebih rendah.',
     color: '#7c8175',
   },
 }
@@ -87,16 +87,16 @@ export function regionNarrative(
     .sort((a, b) => (a.adjusted ?? 0) - (b.adjusted ?? 0))
     .slice(0, 2)
 
-  const headline = `${region?.shortName ?? record.code}: prevalensi ${fmtPct(prevalence)}${
+  const headline = `${region?.shortName ?? record.code}: angka stunting ${fmtPct(prevalence)}${
     rank ? ` (peringkat ${rank} dari ${ranked.length})` : ''
-  }, ${lens === 'survey' ? 'estimasi' : 'terdata'} ${fmtCompact(burden)} balita.`
+  }, ${lens === 'survey' ? 'perkiraan' : 'tercatat'} ${fmtCompact(burden)} balita.`
 
   const paragraphs: string[] = []
 
   if (prevalence !== null && provincePrevalence !== null) {
     const diff = prevalence - provincePrevalence
     paragraphs.push(
-      `Prevalensi ${diff >= 0 ? 'berada' : 'berada'} ${fmtPctPoint(Math.abs(diff))} ${
+      `Angka stunting ${fmtNumber(Math.abs(diff), 1)} poin ${
         diff >= 0 ? 'di atas' : 'di bawah'
       } rata-rata Jabar (${fmtPct(provincePrevalence)}).`,
     )
@@ -104,13 +104,13 @@ export function regionNarrative(
 
   if (lens === 'survey') {
     paragraphs.push(
-      `Estimasi beban ${fmtCompact(record.estimatedBurden)} balita, sementara kasus terdata e-PPGBM ${fmtCompact(
+      `Perkiraan jumlah kasus ${fmtCompact(record.estimatedBurden)} balita, sementara kasus tercatat program ${fmtCompact(
         record.recordedCount,
-      )} (${fmtRatio(record.recordingRatio)} dari estimasi). Rasio ini indikatif dan bukan cakupan resmi.`,
+      )} (${fmtRatio(record.recordingRatio)} dari perkiraan). Pencatatan ini indikatif, bukan cakupan resmi.`,
     )
   } else if (provinceBurden !== null) {
     paragraphs.push(
-      `Jumlah terdata ${fmtCompact(record.recordedCount)} balita. Angka ini berasal dari pencatatan program dan tidak dapat dibandingkan langsung dengan prevalensi survei.`,
+      `Jumlah kasus tercatat ${fmtCompact(record.recordedCount)} balita. Angka ini berasal dari program dan tidak dapat dibandingkan langsung dengan angka survei.`,
     )
   }
 
@@ -121,12 +121,12 @@ export function regionNarrative(
         return `${METRICS[gap.key].shortLabel}${raw ? ` (${raw})` : ''}`
       })
       .join(', ')
-    paragraphs.push(`Faktor yang paling tertinggal dibanding wilayah lain: ${gapText}.`)
+    paragraphs.push(`Faktor yang paling lemah dibanding daerah lain: ${gapText}.`)
   }
 
   if (strengths.length) {
     paragraphs.push(
-      `Determinan yang relatif lebih baik: ${strengths
+      `Faktor yang relatif lebih baik: ${strengths
         .map((strength) => METRICS[strength.key].shortLabel)
         .join(', ')}.`,
     )
@@ -148,7 +148,7 @@ export function regionNarrative(
     const sanitasiGap = record.sanitasi - (province?.sanitasi ?? 0)
     if (sanitasiGap >= 0) {
       paragraphs.push(
-        'Prevalensi tetap tinggi meskipun sanitasi relatif baik. Ini bukan berarti sanitasi tidak penting; periksa determinan lain dan kualitas pencatatan sebelum menyimpulkan.',
+        'Angka stunting tetap tinggi meskipun sanitasi relatif baik. Ini bukan berarti sanitasi tidak penting; periksa faktor lain dan kualitas pencatatan sebelum menyimpulkan.',
       )
     }
   }
@@ -165,7 +165,7 @@ export function regionNarrative(
   }
   if (record.recordingRatio !== null && record.recordingRatio < 0.2) {
     recommendations.push(
-      'Rasio terdata/estimasi rendah: audit pencatatan, denominator, dan pelaporan posyandu sebelum menetapkan target.',
+      'Pencatatan kasus rendah: audit data, jumlah balita yang dihitung, dan pelaporan posyandu sebelum menetapkan target.',
     )
   }
   if (gaps.length) {

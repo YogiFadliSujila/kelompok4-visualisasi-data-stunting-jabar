@@ -93,7 +93,7 @@ export function ProfileHeatmap({
           }
           const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]
           return top
-            ? `Paling sering tertinggal: ${METRICS[top[0] as (typeof displayKeys)[number]].shortLabel} · scroll.`
+            ? `Faktor yang paling sering buruk: ${METRICS[top[0] as (typeof displayKeys)[number]].shortLabel}.`
             : undefined
         })()
       : undefined
@@ -104,8 +104,8 @@ export function ProfileHeatmap({
       fullscreen={fullscreen}
       onExpand={onExpand}
       insight={heatmapInsight}
-      title={compact ? 'Profil determinan' : 'Profil determinan per wilayah'}
-      subtitle={compact ? undefined : `Skor-z robust, arah diseragamkan: merah = kondisi lebih buruk · determinan ${year} (tanpa lag)`}
+      title={compact ? 'Profil faktor risiko' : 'Faktor risiko per daerah'}
+      subtitle={compact ? undefined : `Merah = kondisi lebih buruk dibanding daerah lain · faktor ${year}`}
       actions={
         compact ? undefined : (
           <label className="flex cursor-pointer items-center gap-1.5 text-[10px] font-semibold text-muted">
@@ -122,9 +122,8 @@ export function ProfileHeatmap({
       caption={
         compact ? undefined : (
           <span>
-            Z dihitung dari 27 wilayah pada tahun yang sama; baris yang difilter tetap memakai skala yang sama. Untuk
-            determinan protektif, cakupan rendah diberi warna merah; untuk faktor risiko, nilai tinggi diberi warna merah.
-            Nilai ekstrem di-winsorize pada ±2,5. Klik baris untuk profil wilayah.
+            Warna membandingkan kondisi tiap daerah dengan 27 daerah lain pada tahun yang sama. Merah berarti kondisi
+            lebih buruk, hijau berarti lebih baik. Klik baris untuk membuka profil daerah.
           </span>
         )
       }
@@ -132,15 +131,15 @@ export function ProfileHeatmap({
     >
       {displayRows.length ? (
         <>
-        <p className="mb-1 shrink-0 text-[9px] text-muted 2xl:text-[10px]">Scroll untuk semua wilayah dan determinan.</p>
+        <p className="mb-1 shrink-0 text-[9px] text-muted 2xl:text-[10px]">Geser untuk semua daerah dan faktor.</p>
         <div className="min-h-0 flex-1 overflow-auto">
           <div className={fullscreen ? 'min-w-[1000px]' : 'min-w-[680px]'}>
             <div
               className="grid items-end gap-x-1 border-b border-line pb-1 text-[8px] font-bold uppercase tracking-[0.08em] text-muted 2xl:text-[10px]"
               style={{ gridTemplateColumns: `9.5rem 3.4rem repeat(${displayKeys.length}, minmax(2.8rem, 1fr))` }}
             >
-              <div className="sticky left-0 z-10 bg-paper/95 px-1 py-1">Wilayah</div>
-              <div className="px-1 py-1 text-center">Prev.</div>
+              <div className="sticky left-0 z-10 bg-paper/95 px-1 py-1">Daerah</div>
+              <div className="px-1 py-1 text-center">Stunting</div>
               {displayGroups.map((group) => (
                 <div
                   key={group.label}
@@ -233,8 +232,8 @@ export function ProfileHeatmap({
         </>
       ) : (
         <EmptyState
-          title="Tidak ada wilayah pada filter ini"
-          body="Pilih wilayah yang memiliki data determinan pada tahun tersebut, atau ubah tahun."
+          title="Tidak ada daerah pada filter ini"
+          body="Pilih daerah yang memiliki data faktor risiko pada tahun tersebut, atau ubah tahun."
         />
       )}
 
@@ -248,7 +247,7 @@ export function ProfileHeatmap({
           <span className="text-[9px] font-semibold text-muted">Lebih buruk</span>
         </div>
         <div className="flex items-center gap-2">
-          <Badge tone="sage">{compact ? `${rows.length} wilayah · scroll` : `n=${rows.length}`}</Badge>
+          <Badge tone="sage">{compact ? `${rows.length} daerah` : `n=${rows.length}`}</Badge>
           {!compact ? <span className="text-[9px] text-muted">z arah-terkoreksi · winsorized ±2,5</span> : null}
         </div>
       </div>

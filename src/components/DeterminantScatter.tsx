@@ -182,8 +182,8 @@ export function DeterminantScatter({
           return `<div style="min-width:230px;padding:9px 11px;font-family:Inter Variable,Inter,sans-serif">
             <div style="display:flex;justify-content:space-between;gap:12px"><div style="font-weight:700;font-size:12px">${point.label}</div><div style="font-size:9px;color:#6d7268">${point.outcomeYear}</div></div>
             <div style="margin-top:5px;font-size:11px;color:#40504d">${formatX(point.x, determinant)} <span style="font-size:9px;color:#6d7268">${METRICS[determinant].shortLabel.toLowerCase()}</span></div>
-            <div style="font-size:17px;font-weight:700">${formatY(point.y)} <span style="font-size:9px;font-weight:400;color:#6d7268">prevalensi ${point.outcomeYear}</span></div>
-            <div style="font-size:9.5px;color:#6d7268">Beban ${fmtCompact(point.burden)} balita</div>
+            <div style="font-size:17px;font-weight:700">${formatY(point.y)} <span style="font-size:9px;font-weight:400;color:#6d7268">angka stunting ${point.outcomeYear}</span></div>
+            <div style="font-size:9.5px;color:#6d7268">Jumlah kasus ${fmtCompact(point.burden)} balita</div>
             ${flags.length ? `<div style="margin-top:5px;font-size:9px;color:#b4731f">⚠ ${flags.map(flagShortLabel).join(' · ')}</div>` : ''}
             <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>
           </div>`
@@ -213,7 +213,7 @@ export function DeterminantScatter({
         type: 'value',
         min: 0,
         max: yMax,
-        name: compact ? 'Prevalensi' : lens === 'survey' ? 'Prevalensi survei (%)' : 'Prevalensi program (%)',
+        name: compact ? 'Angka stunting' : lens === 'survey' ? 'Angka stunting survei (%)' : 'Angka stunting program (%)',
         nameLocation: 'middle',
         nameGap: compact ? 30 : 38,
         nameTextStyle: { color: '#6d7268', fontSize: compact ? 8 : 9.5 },
@@ -276,24 +276,27 @@ export function DeterminantScatter({
         : Math.abs(stats.correlation.rho) < 0.5
           ? 'sedang'
           : 'cukup kuat'
+  const determinantLabel = METRICS[determinant].shortLabel.toLowerCase()
   const scatterInsight = compact
-    ? `ρ ${stats.correlation.rho.toFixed(2).replace('.', ',')}; ${strength}, ${
-        stats.correlation.rho >= 0 ? 'positif' : 'negatif'
-      }; n=${stats.correlation.n}.`
+    ? Math.abs(stats.correlation.rho) < 0.15
+      ? `Tidak ada pola jelas antara ${determinantLabel} dan angka stunting (${stats.correlation.n} data).`
+      : `Hubungannya ${strength}: ${determinantLabel} lebih tinggi, angka stunting cenderung ${
+          stats.correlation.rho >= 0 ? 'lebih tinggi' : 'lebih rendah'
+        } (${stats.correlation.n} data).`
     : undefined
 
   return (
     <ChartCard
       compact={compact}
       insight={scatterInsight}
-      title="Determinan vs prevalensi"
-      subtitle={compact ? undefined : `${METRICS[determinant].shortLabel} pada tahun t−${lag} · prevalensi ${lens === 'survey' ? 'survei' : 'program'}`}
+      title="Faktor yang terkait stunting"
+      subtitle={compact ? undefined : `${METRICS[determinant].shortLabel} vs angka stunting ${lens === 'survey' ? 'survei' : 'program'} · jeda ${lag} tahun`}
       actions={
         <SegmentedControl
           value={mode}
-          label="Cakupan data scatter"
+          label="Rentang data"
           options={[
-            { value: 'pooled', label: 'Gabungan' },
+            { value: 'pooled', label: 'Semua tahun' },
             { value: 'year', label: 'Tahun ini' },
           ]}
           onChange={(value) => setMode(value as 'pooled' | 'year')}
@@ -303,9 +306,9 @@ export function DeterminantScatter({
       caption={
         compact ? undefined : (
           <span>
-            Koefisien Spearman (ρ), bukan regresi kausal. Titik = wilayah-tahun; ukuran titik ={' '}
-            {lens === 'survey' ? 'estimasi beban' : 'beban terdata'}. Warna amber = ada penanda data. Lag 0 berarti
-            determinan dan hasil pada tahun yang sama; lag 2 berarti determinan dua tahun sebelumnya.
+            Angka korelasi (ρ) menunjukkan arah hubungan, bukan sebab-akibat. Titik = daerah-tahun; ukuran titik ={' '}
+            {lens === 'survey' ? 'perkiraan jumlah kasus' : 'jumlah kasus tercatat'}. Warna amber = ada catatan data.
+            Jeda 0 berarti tahun yang sama; jeda 2 berarti faktor diukur dua tahun sebelumnya.
           </span>
         )
       }
@@ -317,16 +320,16 @@ export function DeterminantScatter({
             <div
               ref={containerRef}
               role="img"
-              aria-label={`Scatter ${METRICS[determinant].shortLabel} terhadap prevalensi ${year}`}
+              aria-label={`Hubungan ${METRICS[determinant].shortLabel} dengan angka stunting ${year}`}
               className={compact ? 'h-[210px] w-full min-w-0 2xl:h-[300px]' : 'h-[380px] w-full min-w-0'}
             />
             {compact ? null : (
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <LegendDots
                   items={[
-                    { label: 'wilayah-tahun', color: '#0f6b66' },
-                    { label: 'ada penanda data', color: '#d9a441' },
-                    { label: 'garis tren OLS', color: '#182c2b' },
+                    { label: 'daerah-tahun', color: '#0f6b66' },
+                    { label: 'ada catatan data', color: '#d9a441' },
+                    { label: 'arah umum', color: '#182c2b' },
                   ]}
                 />
                 <span className="text-[9px] text-muted">
@@ -343,10 +346,10 @@ export function DeterminantScatter({
               <span className="tnum font-display text-3xl font-bold leading-none text-ink">
                 {stats.correlation.rho.toFixed(2).replace('.', ',')}
               </span>
-              <span className="text-[10px] text-muted">ρ Spearman</span>
+              <span className="text-[10px] text-muted">angka korelasi</span>
             </div>
             <p className="mt-2 text-[10.5px] leading-relaxed text-ink-soft">
-              Asosiasi <span className="font-semibold">{strength}</span>, arah{' '}
+              Hubungan <span className="font-semibold">{strength}</span>, arah{' '}
               <span className="font-semibold">{stats.correlation.rho >= 0 ? 'positif' : 'negatif'}</span>. Arah yang
               diharapkan untuk determinan ini: <span className="font-semibold">{expected}</span>
               {directionMatches ? ' — sesuai.' : ' — tidak sesuai/tidak stabil.'}
@@ -357,7 +360,7 @@ export function DeterminantScatter({
             </p>
 
             <div className="mt-3 border-t border-line-soft pt-2">
-              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">ρ per tahun hasil</p>
+              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Korelasi per tahun</p>
               <div className="mt-1.5 flex flex-wrap gap-1">
                 {stats.perYear.map((entry) => (
                   <span
@@ -399,8 +402,8 @@ export function DeterminantScatter({
       ) : (
         <div className="lg:col-span-2">
           <EmptyState
-            title="Titik tidak cukup untuk dianalisis"
-            body={`Hanya ${points.length} wilayah-tahun dengan pasangan ${METRICS[determinant].shortLabel.toLowerCase()} dan prevalensi. Coba lag lain, tahun lain, atau metrik determinan yang lebih lengkap.`}
+            title="Data belum cukup untuk dibandingkan"
+            body={`Hanya ada ${points.length} pasangan data ${METRICS[determinant].shortLabel.toLowerCase()} dan angka stunting. Coba jeda lain, tahun lain, atau faktor lain yang datanya lebih lengkap.`}
           />
         </div>
       )}

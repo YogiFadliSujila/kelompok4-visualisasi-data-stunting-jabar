@@ -29,6 +29,11 @@ function whoCategory(value: number | null): string {
   return "sangat tinggi";
 }
 
+function whoCategoryLabel(value: number | null): string {
+  const label = whoCategory(value);
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 function Delta({
   value,
   improving,
@@ -217,8 +222,8 @@ export function CompactKpis({
       <div className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4 sm:gap-4 2xl:gap-5">
         <KpiCard
           dark
-          label={lens === "survey" ? "Prevalensi survei" : "Prevalensi program"}
-          sublabel={`Kategori WHO: ${whoCategory(prevalence)}`}
+          label={lens === "survey" ? "Angka stunting hasil survei" : "Angka stunting versi program"}
+          sublabel={`${whoCategoryLabel(prevalence)} menurut WHO`}
           value={prevalence !== null ? fmtNumber(prevalence, 1) : "—"}
           unit="%"
           delta={prevalenceDelta}
@@ -227,7 +232,7 @@ export function CompactKpis({
           footer={
             previous ? (
               <>
-                {previous.year}:{" "}
+                Tahun {previous.year}:{" "}
                 <b className="font-semibold text-white">
                   {fmtPct(previousPrevalence)}
                 </b>
@@ -240,7 +245,8 @@ export function CompactKpis({
         />
 
         <KpiCard
-          label={lens === "survey" ? "Estimasi beban" : "Beban terdata"}
+          label={lens === "survey" ? "Perkiraan jumlah balita stunting" : "Jumlah balita stunting tercatat"}
+          sublabel={lens === "survey" ? "Perkiraan, bukan angka resmi" : "Dari data program"}
           value={fmtCompact(burden)}
           unit="balita"
           delta={burdenDelta}
@@ -249,7 +255,7 @@ export function CompactKpis({
           footer={
             previous ? (
               <>
-                {previous.year}:{" "}
+                Tahun {previous.year}:{" "}
                 <b className="font-semibold text-ink">
                   ±{fmtCompact(previousBurden)}
                 </b>
@@ -266,17 +272,17 @@ export function CompactKpis({
         />
 
         <KpiCard
-          label={`Wilayah ≥${fmtNumber(threshold, 0)}%`}
+          label={`Daerah dengan stunting ≥${fmtNumber(threshold, 0)}%`}
           value={`${above}`}
           unit={`dari ${valid.length}`}
           delta={aboveDelta}
           improving={(aboveDelta ?? 0) <= 0}
-          deltaSuffix=" wilayah"
+          deltaSuffix=" daerah"
           deltaDecimals={0}
           footer={
             previous ? (
               <>
-                {previous.year}:{" "}
+                Tahun {previous.year}:{" "}
                 <b className="font-semibold text-ink">
                   {previousAbove} dari {valid.length}
                 </b>
@@ -293,7 +299,8 @@ export function CompactKpis({
         />
 
         <KpiCard
-          label="Terdata e-PPGBM / estimasi"
+          label="Pencatatan kasus"
+          sublabel="Dibandingkan perkiraan kasus"
           value={
             province.recordingRatio !== null
               ? fmtNumber(province.recordingRatio * 100, 0)
@@ -306,14 +313,13 @@ export function CompactKpis({
           footer={
             previous ? (
               <>
-                {previous.year}:{" "}
+                Tahun {previous.year}:{" "}
                 <b className="font-semibold text-ink">
                   ≈{fmtRatio(previousRatio)}
-                </b>{" "}
-                · rasio indikatif
+                </b>{" "}dari perkiraan
               </>
             ) : (
-              "Rasio indikatif"
+              "Belum ada pembanding"
             )
           }
           icon={

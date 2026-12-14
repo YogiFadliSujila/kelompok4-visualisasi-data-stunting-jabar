@@ -104,11 +104,11 @@ export function QuadrantChart({
           const flags = showFlags ? point.record.flags.slice(0, 2) : []
           return `<div style="min-width:210px;padding:9px 11px;font-family:Inter Variable,Inter,sans-serif">
             <div style="font-weight:700;font-size:12px">${regionName(point.record.code)}</div>
-            <div style="margin-top:4px;font-size:17px;font-weight:700">${fmtPct(point.x)} <span style="font-size:10px;font-weight:400;color:#6d7268">prevalensi</span></div>
-            <div style="font-size:11px;color:#40504d">${fmtCompact(point.y)} balita ${burdenSource === 'estimated' ? 'estimasi' : 'terdata'}</div>
+            <div style="margin-top:4px;font-size:17px;font-weight:700">${fmtPct(point.x)} <span style="font-size:10px;font-weight:400;color:#6d7268">angka stunting</span></div>
+            <div style="font-size:11px;color:#40504d">${fmtCompact(point.y)} balita ${burdenSource === 'estimated' ? 'perkiraan' : 'tercatat'}</div>
             <div style="margin-top:5px;font-size:9.5px;color:${quadrant.color};font-weight:600">${quadrant.label}</div>
             ${flags.length ? `<div style="margin-top:4px;font-size:9px;color:#b4731f">⚠ ${flags.join(' · ')}</div>` : ''}
-            <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>
+            <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil daerah</div>
           </div>`
         },
       },
@@ -116,7 +116,7 @@ export function QuadrantChart({
         type: 'value',
         min: 0,
         max: maxX,
-        name: compact ? 'Prevalensi' : 'Prevalensi (%)',
+        name: compact ? 'Angka stunting' : 'Angka stunting (%)',
         nameLocation: 'middle',
         nameGap: compact ? 22 : 26,
         nameTextStyle: { color: '#6d7268', fontSize: compact ? 8 : 9.5 },
@@ -129,7 +129,7 @@ export function QuadrantChart({
         type: scale === 'log' ? 'log' : 'value',
         min: scale === 'log' ? Math.max(minY * 0.6, 1) : 0,
         max: maxY,
-        name: compact ? 'Beban' : burdenSource === 'estimated' ? 'Estimasi beban (balita)' : 'Beban terdata (balita)',
+        name: compact ? 'Jumlah kasus' : burdenSource === 'estimated' ? 'Perkiraan kasus (balita)' : 'Kasus tercatat (balita)',
         nameLocation: 'middle',
         nameGap: compact ? 32 : 42,
         nameTextStyle: { color: '#6d7268', fontSize: compact ? 8 : 9.5 },
@@ -223,7 +223,7 @@ export function QuadrantChart({
     compact && points.length
       ? (() => {
           const count = points.filter((point) => point.quadrant === 'priority').length
-          return `${count} wilayah prioritas; ${priority[0]?.label ?? '—'} skor tertinggi.`
+          return `${count} daerah prioritas utama; ${priority[0]?.label ?? '—'} perlu perhatian terbesar.`
         })()
       : undefined
 
@@ -231,16 +231,16 @@ export function QuadrantChart({
     <ChartCard
       compact={compact}
       insight={quadrantInsight}
-      title={compact ? 'Kuadran risiko' : 'Kuadran prevalensi vs beban'}
-      subtitle={compact ? undefined : `Kanan-atas = prioritas utama · ${year} · ${lens === 'survey' ? 'survei' : 'program'}`}
+      title={compact ? 'Prioritas penanganan' : 'Prioritas daerah: angka vs jumlah kasus'}
+      subtitle={compact ? undefined : `Kanan atas = angka dan jumlah kasus sama-sama tinggi · ${year} · ${lens === 'survey' ? 'data survei' : 'data program'}`}
       actions={
         <div className="flex flex-wrap items-center gap-1.5">
           <SegmentedControl
             value={burdenSource}
-            label="Sumber beban"
+            label="Sumber jumlah kasus"
             options={[
-              { value: 'estimated', label: 'Estimasi' },
-              { value: 'recorded', label: 'Terdata' },
+              { value: 'estimated', label: 'Perkiraan' },
+              { value: 'recorded', label: 'Tercatat' },
             ]}
             onChange={(value) => setBurdenSource(value as BurdenSource)}
             size="sm"
@@ -248,7 +248,7 @@ export function QuadrantChart({
           {!compact ? (
             <SegmentedControl
               value={scale}
-              label="Skala sumbu beban"
+              label="Skala sumbu jumlah kasus"
               options={[
                 { value: 'linear', label: 'Linear' },
                 { value: 'log', label: 'Log' },
@@ -262,10 +262,10 @@ export function QuadrantChart({
       caption={
         compact ? undefined : (
           <span>
-            X: {lens === 'survey' ? 'prevalensi survei' : 'prevalensi program'}; Y:{' '}
-            {burdenSource === 'estimated' ? 'estimasi beban (prevalensi survei × balita ditimbang)' : 'kasus terdata e-PPGBM'}.
-            Garis putus-putus: rata-rata prevalensi Jabar {fmtPct(xThreshold)} dan median beban {fmtCompact(yThreshold)}.
-            Kuadran membantu menyusun pertanyaan, bukan menetapkan diagnosis.
+            X: {lens === 'survey' ? 'angka stunting survei' : 'angka stunting program'}; Y:{' '}
+            {burdenSource === 'estimated' ? 'perkiraan jumlah kasus (angka survei × balita ditimbang)' : 'jumlah kasus tercatat program e-PPGBM'}.
+            Garis putus-putus: rata-rata angka Jabar {fmtPct(xThreshold)} dan median jumlah kasus {fmtCompact(yThreshold)}.
+            Posisi membantu menentukan prioritas, bukan diagnosis.
           </span>
         )
       }
@@ -284,14 +284,14 @@ export function QuadrantChart({
             <div
               ref={containerRef}
               role="img"
-              aria-label={`Kuadran prevalensi dan beban ${year}`}
+              aria-label={`Prioritas daerah berdasarkan angka dan jumlah kasus ${year}`}
               className={compact ? 'h-[220px] w-full min-w-0 2xl:h-[320px]' : 'h-[360px] w-full min-w-0 sm:h-[400px]'}
             />
           </div>
           {!compact ? (
           <aside className="flex flex-col rounded-xl border border-line-soft bg-white/35 p-3">
-            <p className="eyebrow mb-1">Skor risiko tertinggi</p>
-            <p className="text-[10px] leading-relaxed text-muted">Prevalensi × beban. Klik untuk membuka profil.</p>
+            <p className="eyebrow mb-1">Daerah paling perlu perhatian</p>
+            <p className="text-[10px] leading-relaxed text-muted">Angka stunting × jumlah kasus. Klik untuk membuka profil.</p>
             <div className="mt-3 space-y-1.5">
               {priority.map((point, index) => (
                 <button
@@ -318,7 +318,7 @@ export function QuadrantChart({
               ))}
             </div>
             <p className="mt-auto border-t border-line-soft pt-2 text-[9px] leading-relaxed text-muted">
-              Skor maksimum saat ini {fmtCompact(maxScore)}. Rasio pencatatan Jabar {fmtRatio(province.recordingRatio)}.
+              Nilai prioritas tertinggi saat ini {fmtCompact(maxScore)}. Pencatatan kasus Jabar {fmtRatio(province.recordingRatio)}.
             </p>
           </aside>
           ) : null}
@@ -326,8 +326,8 @@ export function QuadrantChart({
       ) : (
         <div className="lg:col-span-2">
           <EmptyState
-            title="Tidak ada pasangan prevalensi–beban"
-            body="Metrik prevalensi atau beban tidak tersedia untuk filter ini. Coba lensa, tahun, atau sumber beban lain."
+            title="Data angka dan jumlah kasus belum tersedia"
+            body="Salah satu data belum tersedia untuk filter ini. Coba ganti tahun, sumber data, atau jenis kasus."
           />
         </div>
       )}

@@ -69,8 +69,8 @@ export function AncStageChart({
   const medianK6 = median(displayRows.map((record) => record.k6).filter((value): value is number => value !== null))
   const ancInsight = compact
     ? medianK6 !== null
-      ? `K6 ${fmtPct(medianK6)}; ${invalidCount} wilayah K4>K1 · scroll.`
-      : `K6 belum tersedia; ${invalidCount} wilayah K4>K1 · scroll.`
+      ? `Pemeriksaan ke-6 biasanya baru ${fmtPct(medianK6)}; ${invalidCount} daerah datanya tidak wajar.`
+      : `Data pemeriksaan ke-6 belum tersedia; ${invalidCount} daerah datanya tidak wajar.`
     : undefined
 
   return (
@@ -79,15 +79,15 @@ export function AncStageChart({
       fullscreen={fullscreen}
       onExpand={onExpand}
       insight={ancInsight}
-      title={compact ? 'Kunjungan ibu hamil' : 'Perjalanan kunjungan ibu hamil'}
-      subtitle={compact ? undefined : 'K1 → K4 → K6 sebagai cakupan layanan, bukan kohort ibu hamil yang sama'}
+      title={compact ? 'Pemeriksaan kehamilan' : 'Perjalanan pemeriksaan kehamilan'}
+      subtitle={compact ? undefined : 'K1 = kunjungan ke-1, K4 = ke-4, K6 = ke-6. Cakupan layanan, bukan ibu yang sama.'}
       actions={
         compact ? undefined : (
           <SegmentedControl
             value={sortMode}
             label="Urutkan kunjungan"
             options={[
-              { value: 'dropout', label: 'Drop-out' },
+              { value: 'dropout', label: 'Putus kunjungan' },
               { value: 'coverage', label: 'Cakupan terendah' },
             ]}
             onChange={(value) => setSortMode(value as 'dropout' | 'coverage')}
@@ -108,13 +108,13 @@ export function AncStageChart({
     >
       {displayRows.length ? (
         <>
-        <p className="mb-1 shrink-0 text-[9px] text-muted">Scroll untuk semua wilayah.</p>
+        <p className="mb-1 shrink-0 text-[9px] text-muted">K1/K4/K6 = kunjungan ke-1/4/6 · geser untuk semua daerah.</p>
         <div className="min-h-0 flex-1 overflow-auto">
           <svg
             viewBox={`0 0 ${WIDTH} ${height}`}
             className={compact && !fullscreen ? 'h-auto w-full min-w-[920px]' : 'h-auto w-full min-w-[1100px]'}
             role="img"
-            aria-label="Cakupan kunjungan ibu hamil K1, K4, K6 per kabupaten/kota"
+            aria-label="Cakupan pemeriksaan kehamilan K1, K4, K6 per kabupaten/kota"
           >
             <rect x="0" y="0" width={WIDTH} height={height} fill="transparent" />
             {ticks.map((tick) => (

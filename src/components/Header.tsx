@@ -14,7 +14,7 @@ const NAV = [
   { href: "#ringkasan", label: "Ringkasan" },
   { href: "#prioritas", label: "Prioritas" },
   { href: "#tren", label: "Tren" },
-  { href: "#determinan", label: "Determinan" },
+  { href: "#determinan", label: "Faktor risiko" },
   { href: "#kunjungan", label: "Kunjungan" },
   { href: "#metodologi", label: "Metodologi" },
 ];

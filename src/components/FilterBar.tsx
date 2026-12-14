@@ -143,13 +143,13 @@ export function FilterBar({
           <div className="flex items-center gap-2">
             <span
               className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted"
-              title="Jeda determinan untuk scatter. Heatmap memakai determinan tahun terpilih."
+              title="Jeda faktor risiko untuk scatter. Heatmap memakai faktor risiko tahun terpilih."
             >
               Jeda scatter
             </span>
             <SegmentedControl
               value={String(lag)}
-              label="Jeda waktu determinan"
+              label="Jeda waktu faktor risiko"
               options={[
                 { value: '0', label: '0 th' },
                 { value: '1', label: '1 th' },

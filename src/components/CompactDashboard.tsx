@@ -444,7 +444,7 @@ export function CompactDashboard({
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-xs text-muted">
           <span className="flex flex-wrap items-center gap-2">
             <span>
-              SSGI/SKI + e-PPGBM · 27 wilayah · klik chart untuk profil
+              Data survei + program · 27 daerah · klik chart untuk profil
             </span>
             <DataSourcePill source={source} />
           </span>

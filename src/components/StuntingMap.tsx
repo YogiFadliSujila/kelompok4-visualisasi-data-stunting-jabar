@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { GeoCollection, Lens, MapMode, Region, StuntingRecord } from '../lib/types'
 import { lensLabel, lensPrevalence, median, quantile } from '../lib/metrics'
-import { fmtCompact, fmtPct, fmtPctPoint, fmtRatio } from '../lib/format'
+import { fmtCompact, fmtNumber, fmtPct, fmtRatio } from '../lib/format'
 import {
   clamp,
   GAP_RAMP,
@@ -21,29 +21,29 @@ const MAP_NAME = 'jabar-kabkota'
 
 const MODE_META: Record<MapMode, { label: string; title: string; subtitle: string }> = {
   prevalence: {
-    label: 'Prevalensi',
-    title: 'Prevalensi stunting',
-    subtitle: 'Persentase balita stunting pada lensa aktif. Warna mengikuti kategori WHO.',
+    label: 'Angka stunting',
+    title: 'Angka stunting',
+    subtitle: 'Persentase balita stunting pada data yang dipilih. Warna mengikuti kategori WHO.',
   },
   recorded: {
-    label: 'Beban terdata',
-    title: 'Beban terdata',
-    subtitle: 'Jumlah balita stunting yang tercatat e-PPGBM. Bukan estimasi populasi.',
+    label: 'Kasus tercatat',
+    title: 'Kasus stunting tercatat',
+    subtitle: 'Jumlah balita stunting yang dilaporkan program e-PPGBM, bukan perkiraan total kasus.',
   },
   estimated: {
-    label: 'Estimasi beban',
-    title: 'Estimasi beban',
-    subtitle: 'Prevalensi survei × balita ditimbang. Estimasi indikatif, bukan angka resmi.',
+    label: 'Perkiraan kasus',
+    title: 'Perkiraan jumlah kasus',
+    subtitle: 'Angka survei dikalikan jumlah balita ditimbang. Perkiraan indikatif, bukan angka resmi.',
   },
   ratio: {
-    label: 'Rasio pencatatan',
-    title: 'Rasio terdata / estimasi',
-    subtitle: 'Kasus terdata dibagi estimasi survei. Merah berarti ruang validasi data lebih besar.',
+    label: 'Cakupan data',
+    title: 'Cakupan pencatatan kasus',
+    subtitle: 'Kasus tercatat dibanding perkiraan kasus. Warna merah berarti pencatatan masih rendah.',
   },
   gap: {
     label: 'Selisih sumber',
-    title: 'Selisih survei–program',
-    subtitle: 'Prevalensi survei dikurangi prevalensi program pada tahun yang sama.',
+    title: 'Selisih angka survei dan program',
+    subtitle: 'Angka survei dikurangi angka program pada tahun yang sama.',
   },
 }
 
@@ -67,7 +67,7 @@ function formatMapValue(value: number | null, mode: MapMode): string {
   if (mode === 'prevalence') return fmtPct(value)
   if (mode === 'recorded' || mode === 'estimated') return `${fmtCompact(value)} balita`
   if (mode === 'ratio') return fmtRatio(value)
-  return fmtPctPoint(value)
+  return `${fmtNumber(value, 1)} poin`
 }
 
 interface Scale {
@@ -103,7 +103,7 @@ function buildScale(records: StuntingRecord[], mode: MapMode, lens: Lens): Scale
       max: 35,
       colors: GAP_RAMP,
       kind: 'continuous',
-      labels: { left: '0 pp', middle: '17,5 pp', right: '35 pp' },
+      labels: { left: '0 poin', middle: '17,5 poin', right: '35 poin' },
     }
   }
   const values = records
@@ -306,22 +306,28 @@ export function StuntingMap({
       .filter((entry): entry is { record: StuntingRecord; value: number } => entry.value !== null)
     if (!rows.length) return undefined
     if (mode === 'prevalence') {
+      if (lens === 'program') {
+        const top = [...rows].sort((a, b) => b.value - a.value)[0]
+        const name = regionMap.get(top.record.code)?.shortName ?? top.record.code
+        return `Tertinggi: ${name}, ${fmtPct(top.value)}. Data program, bukan survei.`
+      }
       const above = rows.filter((entry) => entry.value >= 20).length
-      return lens === 'survey'
-        ? `${above}/${rows.length} wilayah ≥20%; sebaran mengikuti populasi.`
-        : `${above}/${rows.length} wilayah ≥20%; lensa program.`
+      return `${above} dari ${rows.length} daerah punya angka di atas 20%.`
     }
     if (mode === 'recorded' || mode === 'estimated') {
       const top = [...rows].sort((a, b) => b.value - a.value)[0]
-      return `Beban tertinggi: ${regionMap.get(top.record.code)?.shortName ?? top.record.code} ${fmtCompact(top.value)}.`
+      const name = regionMap.get(top.record.code)?.shortName ?? top.record.code
+      return mode === 'recorded'
+        ? `Terbanyak: ${name}, ${fmtCompact(top.value)} balita tercatat.`
+        : `Perkiraan terbesar: ${name}, ${fmtCompact(top.value)} balita.`
     }
     if (mode === 'ratio') {
       const center = median(rows.map((entry) => entry.value))
-      return center !== null ? `Median rasio pencatatan ${fmtRatio(center)}.` : undefined
+      return center !== null ? `Daerah biasanya mencatat ${fmtRatio(center)} dari perkiraan.` : undefined
     }
     const top = [...rows].sort((a, b) => b.value - a.value)[0]
     return top
-      ? `Selisih terbesar: ${regionMap.get(top.record.code)?.shortName ?? top.record.code} ${fmtPctPoint(top.value)}.`
+      ? `Selisih terbesar: ${regionMap.get(top.record.code)?.shortName ?? top.record.code}, ${fmtNumber(top.value, 1)} poin.`
       : undefined
   }, [compact, records, visibleCodes, mode, lens, regionMap])
 
@@ -329,13 +335,13 @@ export function StuntingMap({
     <ChartCard
       compact={compact}
       insight={mapInsight}
-      title={compact ? 'Peta risiko' : meta.title}
+      title={compact ? 'Peta sebaran stunting' : meta.title}
       subtitle={compact ? undefined : meta.subtitle}
       actions={
         compact ? (
           <select
             value={mode}
-            aria-label="Metrik peta"
+            aria-label="Jenis data pada peta"
             onChange={(event) => onModeChange(event.target.value as MapMode)}
             className="h-7 max-w-[8.5rem] rounded-md border border-line bg-white/70 px-1.5 text-[9.5px] font-semibold text-ink outline-none focus:border-teal"
           >
@@ -381,7 +387,7 @@ export function StuntingMap({
         {!compact ? (
           <p className="text-[9.5px] text-muted">
             {visibleCodes.size} wilayah pada filter · skala{' '}
-            {mode === 'prevalence' ? 'WHO' : mode === 'ratio' ? '0–100%' : mode === 'gap' ? '0–35 pp' : 'hingga P95'}
+            {mode === 'prevalence' ? 'WHO' : mode === 'ratio' ? '0–100%' : mode === 'gap' ? '0–35 poin' : 'hingga P95'}
           </p>
         ) : null}
       </div>

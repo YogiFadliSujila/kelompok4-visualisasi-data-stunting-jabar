@@ -124,7 +124,7 @@ export function RegionDrawer({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="eyebrow mb-1">Prevalensi {lens === 'survey' ? 'survei' : 'program'}</p>
+              <p className="eyebrow mb-1">Angka stunting {lens === 'survey' ? 'survei' : 'program'}</p>
               <p className="tnum font-display text-4xl font-bold leading-none text-ink">{fmtPct(prevalence)}</p>
               <p className="mt-1 text-[10px] text-muted">
                 {rank ? `Peringkat ${rank} dari ${total}` : 'Peringkat tidak tersedia'} · Jabar {fmtPct(provincePrevalence)}

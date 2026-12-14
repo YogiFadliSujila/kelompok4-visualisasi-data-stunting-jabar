@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { Lens, MapMode, StuntingRecord } from '../lib/types'
 import { lensPrevalence } from '../lib/metrics'
-import { fmtCompact, fmtPct, fmtPctPoint, fmtRatio } from '../lib/format'
+import { fmtCompact, fmtNumber, fmtPct, fmtRatio } from '../lib/format'
 import { interpolateRamp, RISK_RAMP, RATIO_RAMP, GAP_RAMP, whoColor } from '../lib/colors'
 import { flagShortLabel } from '../lib/flags'
 import { useECharts } from '../lib/useECharts'
@@ -20,7 +20,7 @@ function formatValue(value: number, mode: MapMode): string {
   if (mode === 'prevalence') return fmtPct(value)
   if (mode === 'recorded' || mode === 'estimated') return fmtCompact(value)
   if (mode === 'ratio') return fmtRatio(value)
-  return fmtPctPoint(value)
+  return `${fmtNumber(value, 1)} poin`
 }
 
 function barColor(value: number, mode: MapMode, values: number[]): string {
@@ -32,10 +32,10 @@ function barColor(value: number, mode: MapMode, values: number[]): string {
 }
 
 const MODE_TITLE: Record<MapMode, string> = {
-  prevalence: 'Prevalensi',
-  recorded: 'Beban terdata',
-  estimated: 'Estimasi beban',
-  ratio: 'Rasio pencatatan',
+  prevalence: 'Angka stunting',
+  recorded: 'Kasus tercatat',
+  estimated: 'Perkiraan kasus',
+  ratio: 'Cakupan pencatatan',
   gap: 'Selisih sumber',
 }
 
@@ -196,17 +196,41 @@ export function RankingChart({
     compact && rows.length
       ? (() => {
           const top = rows[0]
-          const prefix =
-            mode === 'ratio'
-              ? view === 'priority'
-                ? 'Rasio terendah:'
-                : 'Rasio tertinggi:'
-              : view === 'priority'
-                ? 'Tertinggi:'
-                : 'Terendah:'
-          return `${prefix} ${regionName(top.record.code)} ${formatValue(top.value, mode)} · scroll.`
+          const name = regionName(top.record.code)
+          const value = formatValue(top.value, mode)
+          if (mode === 'ratio') {
+            return view === 'priority' ? `Paling rendah: ${name}, ${value}.` : `Paling lengkap: ${name}, ${value}.`
+          }
+          if (mode === 'gap') {
+            return view === 'priority' ? `Selisih terbesar: ${name}, ${value}.` : `Selisih terkecil: ${name}, ${value}.`
+          }
+          if (mode === 'recorded' || mode === 'estimated') {
+            return view === 'priority' ? `Terbanyak: ${name}, ${value}.` : `Tersedikit: ${name}, ${value}.`
+          }
+          return view === 'priority' ? `Tertinggi: ${name}, ${value}.` : `Terendah: ${name}, ${value}.`
         })()
       : undefined
+
+  const compactTitle =
+    mode === 'ratio'
+      ? view === 'priority'
+        ? 'Pencatatan terendah'
+        : 'Pencatatan terlengkap'
+      : mode === 'gap'
+        ? view === 'priority'
+          ? 'Selisih terbesar'
+          : 'Selisih terkecil'
+        : mode === 'recorded'
+          ? view === 'priority'
+            ? 'Kasus tercatat terbanyak'
+            : 'Kasus tercatat tersedikit'
+          : mode === 'estimated'
+            ? view === 'priority'
+              ? 'Perkiraan kasus terbanyak'
+              : 'Perkiraan kasus tersedikit'
+            : view === 'priority'
+              ? 'Angka stunting tertinggi'
+              : 'Angka stunting terendah'
 
   return (
     <ChartCard
@@ -214,15 +238,15 @@ export function RankingChart({
       fullscreen={fullscreen}
       onExpand={onExpand}
       insight={rankingInsight}
-      title={compact ? 'Peringkat wilayah' : `Peringkat ${MODE_TITLE[mode].toLowerCase()}`}
-      subtitle={compact ? undefined : `${view === 'priority' ? 'Prioritas tertinggi' : 'Capaian terbaik'} · ${lens === 'survey' ? 'lensa survei' : 'lensa program'}`}
+      title={compact ? compactTitle : `Peringkat ${MODE_TITLE[mode].toLowerCase()}`}
+      subtitle={compact ? undefined : `${view === 'priority' ? 'Perlu perhatian' : 'Capaian terbaik'} · ${lens === 'survey' ? 'data survei' : 'data program'}`}
       actions={
         <div className="flex flex-wrap items-center gap-1.5">
           <SegmentedControl
             value={view}
             label="Urutan peringkat"
             options={[
-              { value: 'priority', label: 'Prioritas' },
+              { value: 'priority', label: 'Perlu perhatian' },
               { value: 'best', label: 'Terbaik' },
             ]}
             onChange={(value) => setView(value as 'priority' | 'best')}
