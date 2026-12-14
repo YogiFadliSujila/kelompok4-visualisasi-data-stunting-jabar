@@ -143,16 +143,6 @@ export function CompactDashboard({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={onOpenReport}
-              className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-line-soft bg-white pl-2 pr-4 text-sm font-medium text-ink transition-colors hover:border-teal/40 2xl:min-h-14 2xl:pr-5 2xl:text-base"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-paper-deep text-ink 2xl:h-10 2xl:w-10">
-                <Download className="h-4 w-4" aria-hidden="true" />
-              </span>
-              Laporan
-            </button>
-            <button
-              type="button"
               onClick={() => setFiltersOpen((value) => !value)}
               aria-expanded={filtersOpen}
               className="inline-flex min-h-12 items-center gap-2.5 rounded-full border-2 border-teal bg-teal pl-2 pr-5 text-sm font-medium text-white transition-colors hover:bg-teal/90 xl:hidden"
@@ -442,19 +432,7 @@ export function CompactDashboard({
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-xs text-muted">
-          <span className="flex flex-wrap items-center gap-2">
-            <span>
-              Data survei + program · 27 daerah · klik chart untuk profil
-            </span>
-            <DataSourcePill source={source} />
-          </span>
-          <button
-            type="button"
-            onClick={onOpenReport}
-            className="font-medium text-teal hover:underline"
-          >
-            Buka laporan lengkap
-          </button>
+          <span>Data survei + program · 27 daerah</span>
         </div>
       </div>
 
