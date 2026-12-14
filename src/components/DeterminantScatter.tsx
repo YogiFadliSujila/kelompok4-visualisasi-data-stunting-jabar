@@ -12,6 +12,7 @@ import {
 import { fmtCompact, fmtPct, fmtPctPoint, fmtRate } from '../lib/format'
 import { useECharts } from '../lib/useECharts'
 import { ChartCard, EmptyState, LegendDots, SegmentedControl } from './ui'
+import { FilterSelect } from './FilterSelect'
 
 interface ScatterPoint {
   code: string
@@ -44,33 +45,6 @@ function axisXName(determinant: DeterminantKey): string {
   if (definition.unit === 'per 1.000') return `${definition.shortLabel} (per 1.000)`
   if (definition.unit === 'per 10.000') return `${definition.shortLabel} (per 10.000)`
   return definition.shortLabel
-}
-
-function DeterminantSelect({
-  value,
-  onChange,
-}: {
-  value: DeterminantKey
-  onChange: (key: DeterminantKey) => void
-}) {
-  return (
-    <select
-      value={value}
-      aria-label="Faktor risiko"
-      onChange={(event) => onChange(event.target.value as DeterminantKey)}
-      className="h-7 max-w-[9.5rem] rounded-md border border-line bg-white/70 px-1.5 text-[9.5px] font-semibold text-ink outline-none focus:border-teal"
-    >
-      {DETERMINANT_GROUPS.map((group) => (
-        <optgroup key={group.label} label={group.label}>
-          {group.keys.map((key) => (
-            <option key={key} value={key}>
-              {METRICS[key].shortLabel}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
-  )
 }
 
 export function DeterminantScatter({
@@ -308,7 +282,22 @@ export function DeterminantScatter({
       subtitle={compact ? undefined : `${METRICS[determinant].shortLabel} vs angka stunting ${lens === 'survey' ? 'survei' : 'program'} pada tahun yang sama`}
       actions={
         <div className="flex min-w-0 flex-wrap items-center gap-1">
-          <DeterminantSelect value={determinant} onChange={onDeterminantChange} />
+          <FilterSelect
+            label="Faktor risiko"
+            value={determinant}
+            display={METRICS[determinant].shortLabel}
+            options={DETERMINANT_GROUPS.flatMap((group) =>
+              group.keys.map((key) => ({
+                value: key,
+                label: METRICS[key].shortLabel,
+                group: group.label,
+              })),
+            )}
+            onChange={(value) => onDeterminantChange(value as DeterminantKey)}
+            size="sm"
+            align="right"
+            className="w-[9.5rem]"
+          />
           <SegmentedControl
             value={mode}
             label="Rentang data"

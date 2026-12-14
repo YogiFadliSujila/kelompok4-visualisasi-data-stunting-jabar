@@ -16,6 +16,7 @@ import { echarts } from '../lib/echarts'
 import { useECharts } from '../lib/useECharts'
 import { flagShortLabel } from '../lib/flags'
 import { ChartCard, SegmentedControl } from './ui'
+import { FilterSelect } from './FilterSelect'
 
 const MAP_NAME = 'jabar-kabkota'
 
@@ -339,18 +340,19 @@ export function StuntingMap({
       subtitle={compact ? undefined : meta.subtitle}
       actions={
         compact ? (
-          <select
+          <FilterSelect
+            label="Jenis data pada peta"
             value={mode}
-            aria-label="Jenis data pada peta"
-            onChange={(event) => onModeChange(event.target.value as MapMode)}
-            className="h-7 max-w-[8.5rem] rounded-md border border-line bg-white/70 px-1.5 text-[9.5px] font-semibold text-ink outline-none focus:border-teal"
-          >
-            {(Object.keys(MODE_META) as MapMode[]).map((key) => (
-              <option key={key} value={key}>
-                {MODE_META[key].label}
-              </option>
-            ))}
-          </select>
+            display={MODE_META[mode].label}
+            options={(Object.keys(MODE_META) as MapMode[]).map((key) => ({
+              value: key,
+              label: MODE_META[key].label,
+            }))}
+            onChange={(value) => onModeChange(value as MapMode)}
+            size="sm"
+            align="right"
+            className="w-[9.25rem]"
+          />
         ) : (
           <SegmentedControl
             value={mode}
